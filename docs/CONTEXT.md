@@ -1,5 +1,5 @@
 # CONTEXT.md — Canlı Proje Hafızası (≤ 15 satır tut)
-- Aktif faz: 0 (phase/0-foundation)
+- Aktif faz: 1 (phase/1-simulator)
 - Karar: simüle veri, seed'li; LLM yalnız olay anında; fallback kural tabanlı ajan
 - Stack: FastAPI + Pydantic v2 / React + TS + Vite + Tailwind / Leaflet / WebSocket (delta)
 - Bütçeler: anomali→öneri ≤5s, WS→ekran ≤1s, JS ≤250KB gz
