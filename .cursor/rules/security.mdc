@@ -1,0 +1,11 @@
+---
+description: Güvenlik kuralları (backend ve ajan)
+globs: backend/**/*.py
+alwaysApply: false
+---
+- Sır/anahtar kodda yok; `.env` commit edilmez; LLM anahtarı yalnız backend'de.
+- Girdileri Pydantic ile doğrula; sınır değerleri tanımla.
+- CORS/WebSocket origin allowlist; `*` yasak; rate limit uygula.
+- Kullanıcı metni araç parametresine doğrudan geçmez; ajan yalnız allowlist araçları çağırır.
+- LLM çıktısı JSON şemasıyla doğrulanır; geçersizse kural tabanlı fallback.
+- Tetikleme uçları yalnız `DEMO_MODE=true` iken aktif.

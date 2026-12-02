@@ -1,5 +1,5 @@
 # Faz 6 — Sağlamlaştırma ve Demo
-Branch: `phase/6-hardening-demo` · Süre: 16 saat (Gün 21-25) · Öncelik: Hepsi
+Branch: `phase/6-hardening-demo` · Süre: 8 saat + tampon (Hafta 3–4) · Öncelik: Hepsi
 
 ## Bağlam (AI'a verilecek asgari bilgi)
 Kapsam kapalı; yeni özellik eklenmez.
@@ -15,3 +15,6 @@ Lighthouse ≥90/95; açık yüksek zafiyet yok; demo internetsiz.
 
 ## Dokunulacak Klasörler
 tüm repo (yalnız düzeltme)
+
+## Cursor İpucu
+Bu dosyayı `@` ile ekleyip tek görev ver; Agent modunda küçük adımlarla ilerle, her adımda diff'i oku ve `make lint test` çalıştır.
