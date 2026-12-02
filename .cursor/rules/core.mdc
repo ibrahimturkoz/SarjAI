@@ -1,0 +1,9 @@
+---
+description: ŞarjAI çekirdek kuralları
+alwaysApply: true
+---
+- Önce `docs/CONTEXT.md` ve aktif `docs/phases/phase-N.md` oku; tüm repoyu tarama.
+- Yalnız aktif fazın kapsamında, tek görev, küçük diff.
+- Dosya ≤ 300 satır, fonksiyon ≤ 40 satır, tip zorunlu, `any` yok.
+- Test yaz; bitirince `make lint test` çalıştır; `docs/CONTEXT.md` güncelle (≤ 15 satır).
+- Önce kural tabanlı çözüm; LLM yalnız olay anında ve şema doğrulamalı.

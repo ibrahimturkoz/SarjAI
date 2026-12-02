@@ -1,5 +1,5 @@
 # Faz 4 — Ajan Çekirdeği
-Branch: `phase/4-agent-core` · Süre: 16 saat (Gün 14-16) · Öncelik: Güvenlik, Token
+Branch: `phase/4-agent-core` · Süre: 12 saat (Hafta 2–3) · Öncelik: Güvenlik, Token
 
 ## Bağlam (AI'a verilecek asgari bilgi)
 Önce kural tabanlı ajan, sonra LLM tool-calling.
@@ -15,3 +15,6 @@ Branch: `phase/4-agent-core` · Süre: 16 saat (Gün 14-16) · Öncelik: Güvenl
 
 ## Dokunulacak Klasörler
 backend/app/agent
+
+## Cursor İpucu
+Bu dosyayı `@` ile ekleyip tek görev ver; Agent modunda küçük adımlarla ilerle, her adımda diff'i oku ve `make lint test` çalıştır.

@@ -1,6 +1,6 @@
 # ŞarjAI — Proje Raporu
 **Akıllı Menzil ve Şarj Rotalama Asistanı · Faz Bazlı Yol Haritası ve Geliştirme Kuralları**
-Tarih: 2 Aralık 2026 · Süre: 5 hafta (25 iş günü, 102 saat)
+Tarih: 2 Aralık 2026 · Süre: 3 hafta çekirdek + 1 hafta tampon (Cursor ile ~62 saat)
 
 ---
 
@@ -32,20 +32,24 @@ Dört katman: **Simülasyon → Model → AI Ajan → Sunum (Dashboard)**.
 
 **Tasarım ilkesi:** önce kural tabanlı çözüm, LLM üzerine eklenir. Böylece LLM erişilemezse sistem çalışmaya devam eder.
 
-## 5. Faz Planı ve Branch'ler
-| Faz | Branch | Gün | Saat | Çıktı |
-|---|---|---|---|---|
-| 0 | `phase/0-foundation` | 1, 4 | 8 | Şema, iskelet, CI, kurallar |
-| 1 | `phase/1-simulator` | 2–3 | 8 | Simülatör v1 |
-| 2 | `phase/2-dashboard` | 5–10 | 24 | Canlı dashboard + tetikleme paneli |
-| 3 | `phase/3-models` | 11–13 | 12 | Menzil v1-v2, doluluk v1 |
-| 4 | `phase/4-agent-core` | 14–16 | 16 | Ajan çekirdeği, gerekçeli öneri |
-| 5 | `phase/5-explain-replan` | 17–20 | 18 | Düşünme paneli, yeniden planlama |
-| 6 | `phase/6-hardening-demo` | 21–25 | 16 | Cila, güvenlik, demo, teslim |
-| | | **25** | **102** | |
+## 5. Faz Planı ve Branch'ler (Cursor ile Hızlandırılmış)
+Geliştirme Cursor (AI destekli IDE) ile yapılacağı için iskelet, boilerplate, UI bileşeni ve test yazımı hızlanır; bu nedenle ilk planın 102 saatlik eforu yaklaşık **62 saate** indirilmiştir. Kod inceleme, güvenlik kontrolü, entegrasyon hataları ve demo provası AI ile kısalmadığı için ayrıca **1 haftalık tampon** korunur.
 
-Haftalık dağılım (orijinal plana uyumlu): H1 20 · H2 20 · H3 22 · H4 24 · H5 16 saat.
-Ayrıntılı görevler ve kabul kriterleri: `ROADMAP.md`.
+| Faz | Branch | Hafta | Saat | Çıktı |
+|---|---|---|---|---|
+| 0 | `phase/0-foundation` | 1 | 4 | Şema, iskelet, Cursor kuralları, CI |
+| 1 | `phase/1-simulator` | 1 | 6 | Simülatör v1 |
+| 2 | `phase/2-dashboard` | 1–2 | 14 | Canlı dashboard + tetikleme paneli |
+| 3 | `phase/3-models` | 2 | 8 | Menzil ve doluluk modelleri |
+| 4 | `phase/4-agent-core` | 2–3 | 12 | Ajan çekirdeği, gerekçeli öneri |
+| 5 | `phase/5-explain-replan` | 3 | 10 | Düşünme paneli, yeniden planlama |
+| 6 | `phase/6-hardening-demo` | 3–4 | 8 | Cila, güvenlik, demo, teslim |
+| | | **3 + 1** | **62** | |
+
+Haftalık dağılım: H1 20 saat · H2 20 saat · H3 20 saat · H4 tampon (~12 saat).
+Ayrıntılı görevler ve kabul kriterleri: `ROADMAP.md`. Cursor çalışma düzeni: `docs/CURSOR_KULLANIM.md`.
+
+**Yapılabilirlik:** Plan, günde ~4 saat çalışmayla 3 haftada tamamlanabilir. Riskli kısım Faz 4'tür (ajan mantığı). Gecikme olursa önce rota görselleştirme ve görsel cila kısılır; ajan ve 3 demo senaryosu korunur.
 
 ## 6. Kriter Matrisi — Hangi Faz Neyi Karşılar?
 | Kriter | Fazlar | Somut önlem |
@@ -103,4 +107,4 @@ Delta mesajlar, TTL önbellek, işaretçi kümeleme, `requestAnimationFrame` ile
 Canlı dashboard · dinamik menzil ve doluluk modelleri · karşılaştırmalı gerekçeli ajan · açıklanabilirlik paneli · 3 senaryolu uçtan uca demo · proje raporu ve sunum.
 
 ## 14. Paket İçeriği
-`README.md`, `ROADMAP.md`, `RULES.md`, `AGENTS.md` / `.cursorrules`, `docs/BRANCH_STRATEJISI.md`, `docs/CONTEXT.md`, `docs/phases/phase-0…6.md`, `templates/`, `.github/pull_request_template.md`.
+`README.md`, `ROADMAP.md`, `RULES.md`, `AGENTS.md` / `.cursorrules`, `docs/BRANCH_STRATEJISI.md`, `docs/CONTEXT.md`, `docs/CURSOR_KULLANIM.md`, `.cursor/rules/`, `docs/phases/phase-0…6.md`, `templates/`, `.github/pull_request_template.md`.
