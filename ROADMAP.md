@@ -1,17 +1,19 @@
-# ŞarjAI Yol Haritası — 7 Faz / 7 Branch
+# ŞarjAI Yol Haritası — 7 Faz / 7 Branch (Cursor ile 3 hafta + 1 hafta tampon)
 
-Toplam: **25 iş günü · 102 saat · 5 hafta**. Her faz kendi branch'inde geliştirilir, `develop`'a PR ile birleşir, faz sonunda tag atılır.
+Toplam: **~62 saat** (Cursor ile) = **3 hafta çekirdek (haftada ~20 saat)** + **1 hafta tampon (~12 saat)**. Her faz kendi branch'inde geliştirilir, `develop`'a PR ile birleşir, faz sonunda tag atılır.
 
 ## Genel Bakış
-| Faz | Branch | Gün | Saat | Ana Çıktı | Öncelikli Kriter |
+| Faz | Branch | Hafta | Saat | Ana Çıktı | Öncelikli Kriter |
 |---|---|---|---|---|---|
-| 0 | `phase/0-foundation` | 1, 4 | 8 | Veri şeması + iskelet + CI + kurallar | Güvenlik, Modern şablon |
-| 1 | `phase/1-simulator` | 2–3 | 8 | Araç ve istasyon simülatörü v1 | Performans |
-| 2 | `phase/2-dashboard` | 5–10 | 24 | Canlı harita, durum kartları, tetikleme paneli | UI/UX, Performans |
-| 3 | `phase/3-models` | 11–13 | 12 | Menzil v1-v2, doluluk tahmini v1 | Performans |
-| 4 | `phase/4-agent-core` | 14–16 | 16 | Tool-calling ajan, karşılaştırma, gerekçeli öneri | Güvenlik, Token |
-| 5 | `phase/5-explain-replan` | 17–20 | 18 | Düşünme paneli, yeniden planlama, rota görselleştirme | UI/UX |
-| 6 | `phase/6-hardening-demo` | 21–25 | 16 | Cila, edge-case, güvenlik taraması, demo, teslim | Hepsi |
+| 0 | `phase/0-foundation` | 1 | 4 | Şema + iskelet + Cursor kuralları + CI | Güvenlik, Modern şablon |
+| 1 | `phase/1-simulator` | 1 | 6 | Araç ve istasyon simülatörü v1 | Performans |
+| 2 | `phase/2-dashboard` | 1–2 | 14 | Canlı harita, durum kartları, tetikleme paneli | UI/UX, Performans |
+| 3 | `phase/3-models` | 2 | 8 | Menzil modeli, doluluk tahmini | Performans |
+| 4 | `phase/4-agent-core` | 2–3 | 12 | Kural tabanlı ajan + LLM gerekçe, karşılaştırma | Güvenlik, Token |
+| 5 | `phase/5-explain-replan` | 3 | 10 | Düşünme paneli, yeniden planlama, rota gösterimi | UI/UX |
+| 6 | `phase/6-hardening-demo` | 3–4 | 8 + tampon | Cila, güvenlik taraması, demo, teslim | Hepsi |
+
+**Haftalık dağılım:** H1 = F0 + F1 + F2'nin 10 saati · H2 = F2'nin kalanı + F3 + F4'ün 8 saati · H3 = F4'ün kalanı + F5 + F6 başı · H4 = tampon (hata düzeltme, prova, ekran kaydı, teslim).
 
 Branch akışı: `main` ← `develop` ← `phase/*` ← `feat/*` (kısa ömürlü).
 
