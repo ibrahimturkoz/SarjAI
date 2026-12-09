@@ -16,5 +16,5 @@ Lighthouse ≥90/95; açık yüksek zafiyet yok; demo internetsiz.
 ## Dokunulacak Klasörler
 tüm repo (yalnız düzeltme)
 
-## Cursor İpucu
-Bu dosyayı `@` ile ekleyip tek görev ver; Agent modunda küçük adımlarla ilerle, her adımda diff'i oku ve `make lint test` çalıştır.
+## Antigravity İpucu
+Yeni konuşma aç, `docs/CONTEXT.md` ve bu dosyayı bağlam ver, tek görev iste. Büyük işte Planning modu; plan'ı onaylamadan uygulama başlatma. Bitince diff'i oku ve `make lint test` çalıştır.

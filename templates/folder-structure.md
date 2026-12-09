@@ -18,6 +18,7 @@ sarjai/
 │     └─ styles/tokens.css
 ├─ docs/               # rapor, faz dosyaları, CONTEXT.md
 ├─ .github/workflows/ci.yml
+├─ .agents/rules/   .agent/workflows/
 ├─ AGENTS.md  RULES.md  ROADMAP.md  Makefile
 └─ .env.example
 ```

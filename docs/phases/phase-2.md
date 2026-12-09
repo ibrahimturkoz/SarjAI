@@ -17,5 +17,5 @@ Güncelleme ≤1sn; JS ≤250KB gz; 4 UI durumu; WCAG AA.
 ## Dokunulacak Klasörler
 backend/app/api, frontend/src
 
-## Cursor İpucu
-Bu dosyayı `@` ile ekleyip tek görev ver; Agent modunda küçük adımlarla ilerle, her adımda diff'i oku ve `make lint test` çalıştır.
+## Antigravity İpucu
+Yeni konuşma aç, `docs/CONTEXT.md` ve bu dosyayı bağlam ver, tek görev iste. Büyük işte Planning modu; plan'ı onaylamadan uygulama başlatma. Bitince diff'i oku ve `make lint test` çalıştır.

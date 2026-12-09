@@ -1,6 +1,6 @@
 # ŞarjAI — Proje Raporu
 **Akıllı Menzil ve Şarj Rotalama Asistanı · Faz Bazlı Yol Haritası ve Geliştirme Kuralları**
-Tarih: 2 Aralık 2026 · Süre: 3 hafta çekirdek + 1 hafta tampon (Cursor ile ~62 saat)
+Tarih: 2 Aralık 2026 · Süre: 3 hafta çekirdek + 1 hafta tampon (Antigravity ile ~62 saat)
 
 ---
 
@@ -32,12 +32,12 @@ Dört katman: **Simülasyon → Model → AI Ajan → Sunum (Dashboard)**.
 
 **Tasarım ilkesi:** önce kural tabanlı çözüm, LLM üzerine eklenir. Böylece LLM erişilemezse sistem çalışmaya devam eder.
 
-## 5. Faz Planı ve Branch'ler (Cursor ile Hızlandırılmış)
-Geliştirme Cursor (AI destekli IDE) ile yapılacağı için iskelet, boilerplate, UI bileşeni ve test yazımı hızlanır; bu nedenle ilk planın 102 saatlik eforu yaklaşık **62 saate** indirilmiştir. Kod inceleme, güvenlik kontrolü, entegrasyon hataları ve demo provası AI ile kısalmadığı için ayrıca **1 haftalık tampon** korunur.
+## 5. Faz Planı ve Branch'ler (Antigravity ile Hızlandırılmış)
+Geliştirme Google Antigravity (ajan tabanlı AI IDE) ile yapılacağı için iskelet, boilerplate, UI bileşeni ve test yazımı hızlanır; bu nedenle ilk planın 102 saatlik eforu yaklaşık **62 saate** indirilmiştir. Kod inceleme, güvenlik kontrolü, entegrasyon hataları ve demo provası AI ile kısalmadığı için ayrıca **1 haftalık tampon** korunur.
 
 | Faz | Branch | Hafta | Saat | Çıktı |
 |---|---|---|---|---|
-| 0 | `phase/0-foundation` | 1 | 4 | Şema, iskelet, Cursor kuralları, CI |
+| 0 | `phase/0-foundation` | 1 | 4 | Şema, iskelet, Antigravity kuralları, CI |
 | 1 | `phase/1-simulator` | 1 | 6 | Simülatör v1 |
 | 2 | `phase/2-dashboard` | 1–2 | 14 | Canlı dashboard + tetikleme paneli |
 | 3 | `phase/3-models` | 2 | 8 | Menzil ve doluluk modelleri |
@@ -47,7 +47,7 @@ Geliştirme Cursor (AI destekli IDE) ile yapılacağı için iskelet, boilerplat
 | | | **3 + 1** | **62** | |
 
 Haftalık dağılım: H1 20 saat · H2 20 saat · H3 20 saat · H4 tampon (~12 saat).
-Ayrıntılı görevler ve kabul kriterleri: `ROADMAP.md`. Cursor çalışma düzeni: `docs/CURSOR_KULLANIM.md`.
+Ayrıntılı görevler ve kabul kriterleri: `ROADMAP.md`. Antigravity çalışma düzeni: `docs/ANTIGRAVITY_KULLANIM.md`.
 
 **Yapılabilirlik:** Plan, günde ~4 saat çalışmayla 3 haftada tamamlanabilir. Riskli kısım Faz 4'tür (ajan mantığı). Gecikme olursa önce rota görselleştirme ve görsel cila kısılır; ajan ve 3 demo senaryosu korunur.
 
@@ -107,4 +107,4 @@ Delta mesajlar, TTL önbellek, işaretçi kümeleme, `requestAnimationFrame` ile
 Canlı dashboard · dinamik menzil ve doluluk modelleri · karşılaştırmalı gerekçeli ajan · açıklanabilirlik paneli · 3 senaryolu uçtan uca demo · proje raporu ve sunum.
 
 ## 14. Paket İçeriği
-`README.md`, `ROADMAP.md`, `RULES.md`, `AGENTS.md` / `.cursorrules`, `docs/BRANCH_STRATEJISI.md`, `docs/CONTEXT.md`, `docs/CURSOR_KULLANIM.md`, `.cursor/rules/`, `docs/phases/phase-0…6.md`, `templates/`, `.github/pull_request_template.md`.
+`README.md`, `ROADMAP.md`, `RULES.md`, `AGENTS.md` / `.cursorrules`, `docs/BRANCH_STRATEJISI.md`, `docs/CONTEXT.md`, `docs/ANTIGRAVITY_KULLANIM.md`, `.agents/rules/`, `.agent/workflows/`, `docs/phases/phase-0…6.md`, `templates/`, `.github/pull_request_template.md`.
