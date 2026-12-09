@@ -106,3 +106,39 @@ export const RecommendationSchema = z
     },
   );
 export type Recommendation = z.infer<typeof RecommendationSchema>;
+
+export const WsSnapshotMessageSchema = z
+  .object({
+    type: z.literal("snapshot"),
+    tick: z.number().int().gte(0),
+    demo_mode: z.boolean(),
+    vehicles: z.array(VehicleSchema),
+    stations: z.array(StationSchema),
+  })
+  .strict();
+export type WsSnapshotMessage = z.infer<typeof WsSnapshotMessageSchema>;
+
+export const WsDeltaMessageSchema = z
+  .object({
+    type: z.literal("delta"),
+    tick: z.number().int().gte(0),
+    vehicles: z.array(VehicleSchema),
+    stations: z.array(StationSchema),
+  })
+  .strict();
+export type WsDeltaMessage = z.infer<typeof WsDeltaMessageSchema>;
+
+export const WsErrorMessageSchema = z
+  .object({
+    type: z.literal("error"),
+    detail: z.string().min(1).max(200),
+  })
+  .strict();
+export type WsErrorMessage = z.infer<typeof WsErrorMessageSchema>;
+
+export const WsServerMessageSchema = z.discriminatedUnion("type", [
+  WsSnapshotMessageSchema,
+  WsDeltaMessageSchema,
+  WsErrorMessageSchema,
+]);
+export type WsServerMessage = z.infer<typeof WsServerMessageSchema>;
