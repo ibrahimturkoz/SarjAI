@@ -16,5 +16,5 @@ Branch: `phase/4-agent-core` · Süre: 12 saat (Hafta 2–3) · Öncelik: Güven
 ## Dokunulacak Klasörler
 backend/app/agent
 
-## Cursor İpucu
-Bu dosyayı `@` ile ekleyip tek görev ver; Agent modunda küçük adımlarla ilerle, her adımda diff'i oku ve `make lint test` çalıştır.
+## Antigravity İpucu
+Yeni konuşma aç, `docs/CONTEXT.md` ve bu dosyayı bağlam ver, tek görev iste. Büyük işte Planning modu; plan'ı onaylamadan uygulama başlatma. Bitince diff'i oku ve `make lint test` çalıştır.
