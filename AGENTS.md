@@ -1,4 +1,4 @@
-# AGENTS.md — ŞarjAI (AI asistan kuralları, kısa tutuldu)
+# AGENTS.md — ŞarjAI (Antigravity/AI ajan kuralları, kısa tutuldu)
 
 Proje: EV rota + şarj asistanı, simüle veri, FastAPI + React/TS. Demo internetsiz çalışır.
 
@@ -19,3 +19,7 @@ Proje: EV rota + şarj asistanı, simüle veri, FastAPI + React/TS. Demo interne
 - UI: yükleniyor/boş/hata durumları, renk + ikon + metin, klavye erişimi.
 - Performans bütçeleri: bkz. `RULES.md` §2.
 - Commit: Conventional Commits. Bitirince `docs/CONTEXT.md` güncelle (≤ 15 satır).
+
+## Ajan çalışma biçimi
+- Büyük görevde önce plan çıkar ve onay bekle; terminalde yıkıcı komut (rm -rf, git push --force, git reset --hard) çalıştırma.
+- Ayrıntılı kurallar: `.agents/rules/`, tekrarlayan işler: `.agent/workflows/`.
