@@ -11,7 +11,7 @@ Bu paket, ŞarjAI projesinin **faz bazlı yol haritasını, geliştirme kurallar
 | `RULES.md` | Güvenlik, performans, UX, token, kod ve Git kuralları |
 | `.agents/rules/`, `.agent/workflows/` | Antigravity kuralları (çekirdek, güvenlik, UI/performans) |
 | `docs/ANTIGRAVITY_KULLANIM.md` | Antigravity ile çalışma rehberi |
-| `AGENTS.md` | AI kod asistanı (Antigravity) için kısa kural dosyası (`.cursorrules` ile aynı) |
+| `AGENTS.md` | AI kod asistanı (Antigravity) için kısa kural dosyası |
 | `docs/BRANCH_STRATEJISI.md` | Branch, commit, PR ve merge kuralları |
 | `docs/phases/phase-N.md` | Her faz için tek sayfalık "bağlam paketi" (token dostu) |
 | `docs/CONTEXT.md` | Projenin kısa canlı hafızası (AI'a her seferinde bu verilir) |
