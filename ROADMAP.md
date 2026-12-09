@@ -29,17 +29,17 @@ Branch akışı: `main` ← `develop` ← `phase/*` ← `feat/*` (kısa ömürl�
 - `AGENTS.md`, `RULES.md`, `.env.example`
 
 **Kabul kriterleri**
-- [ ] `make dev` ile backend + frontend tek komutla açılır
-- [ ] CI yeşil, repoda sızdırılmış sır yok
-- [ ] Şema dokümanı gözden geçirildi
+- [x] `make dev` ile backend + frontend tek komutla açılır
+- [x] CI yeşil, repoda sızdırılmış sır yok
+- [x] Şema dokümanı gözden geçirildi
 
 ## Faz 1 — Simülatör (`phase/1-simulator`)
 **Görevler**: araç hareketi ve batarya tüketimi; istasyon doluluk/arıza mantığı; tohumlu (seeded) rastgelelik ile tekrarlanabilir senaryolar.
 
 **Kabul kriterleri**
-- [ ] Aynı `seed` → aynı çıktı (demo tekrarlanabilirliği)
-- [ ] 50 istasyon + 5 araç simülasyonu CPU'da < %10
-- [ ] Birim test kapsamı ≥ %80 (simülatör)
+- [x] Aynı `seed` → aynı çıktı (demo tekrarlanabilirliği)
+- [x] 50 istasyon + 5 araç simülasyonu CPU'da < %10
+- [x] Birim test kapsamı ≥ %80 (simülatör)
 
 ## Faz 2 — Dashboard (`phase/2-dashboard`)
 **Görevler**: Leaflet haritası; WebSocket akışı (delta mesaj); araç durum kartları; istasyon renk + ikon kodlaması; senaryo tetikleme paneli (batarya düşür, istasyon arızala); test ve düzeltme.
