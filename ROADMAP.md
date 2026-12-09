@@ -46,10 +46,10 @@ Branch akışı: `main` ← `develop` ← `phase/0..9-*`.
 ## Faz 3 — Fiziksel Menzil, CC-CV Şarj Eğrisi ve Doluluk Modelleri (`phase/3-models`)
 **Görevler:** Hız ve eğim faktörlü menzil modeli (v1) + sıcaklık/hava düzeltmesi (v2); **%80 SoC sonrası üstel yavaşlayan (tapering) gerçekçi DC CC-CV şarj eğrisi ve maliyet hesabı**; saat/gün yoğunluğu + kuyruk regresyonlu doluluk tahmini; TTL önbellek ve tahmin API uçları.
 **Kabul kriterleri**
-- [ ] Tüm model çıktıları `confidence` (`0.0–1.0`) alanı içerir
-- [ ] CC-CV şarj modeli `%80–%100` aralığında fiziksel güç düşüşünü (tapering) doğrular
-- [ ] Tahmin çağrısı p95 < 50 ms (TTL önbellekli)
-- [ ] Girdi sınır kontrolü (negatif hız, `%0–100` dışı batarya, `target_soc <= current_soc` reddedilir)
+- [x] Tüm model çıktıları `confidence` (`0.0–1.0`) alanı içerir
+- [x] CC-CV şarj modeli `%80–%100` aralığında fiziksel güç düşüşünü (tapering) doğrular
+- [x] Tahmin çağrısı p95 < 50 ms (TTL önbellekli)
+- [x] Girdi sınır kontrolü (negatif hız, `%0–100` dışı batarya, `target_soc <= current_soc` reddedilir)
 
 ## Faz 4 — Çok Kriterli Koridor Grafı ve Rotalama Motoru (`phase/4-routing-engine`)
 **Görevler:** İstanbul–Ankara koridor segmentleri (mesafe, Bolu Dağı eğim profili, istasyon sapma mesafesi); **`fastest` (En Hızlı), `economical` (En Ekonomik) ve `safe` (En Güvenli Batarya)** modlarında çok kriterli şarj durağı ve hedef çıkış SoC optimizasyonu (`/api/routing/plan`).

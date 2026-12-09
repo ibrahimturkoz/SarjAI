@@ -142,3 +142,52 @@ export const WsServerMessageSchema = z.discriminatedUnion("type", [
   WsErrorMessageSchema,
 ]);
 export type WsServerMessage = z.infer<typeof WsServerMessageSchema>;
+
+export const RangeEstimateSchema = z
+  .object({
+    v1_range_km: z.number().gte(0),
+    v2_range_km: z.number().gte(0),
+    safe_usable_range_km: z.number().gte(0),
+    consumption_kwh_per_km: z.number().gt(0),
+    can_reach_target: z.boolean().nullable(),
+    arrival_soc_estimate: z.number().gte(0).lte(100).nullable(),
+    confidence: z.number().gte(0).lte(1),
+  })
+  .strict();
+export type RangeEstimate = z.infer<typeof RangeEstimateSchema>;
+
+export const ChargingCurvePointSchema = z
+  .object({
+    soc_pct: z.number().gte(0).lte(100),
+    power_kw: z.number().gt(0).lte(500),
+    elapsed_minutes: z.number().gte(0),
+  })
+  .strict();
+export type ChargingCurvePoint = z.infer<typeof ChargingCurvePointSchema>;
+
+export const ChargingEstimateSchema = z
+  .object({
+    energy_added_kwh: z.number().gte(0),
+    charging_minutes: z.number().gte(0),
+    average_power_kw: z.number().gt(0),
+    peak_power_kw: z.number().gt(0),
+    taper_minutes_above_80: z.number().gte(0),
+    recommended_exit_soc: z.number().gte(0).lte(100),
+    estimated_cost_tl: z.number().gte(0),
+    curve_points: z.array(ChargingCurvePointSchema).min(2),
+    confidence: z.number().gte(0).lte(1),
+  })
+  .strict();
+export type ChargingEstimate = z.infer<typeof ChargingEstimateSchema>;
+
+export const OccupancyEstimateSchema = z
+  .object({
+    station_id: z.string().min(1).max(64),
+    predicted_occupancy: z.number().gte(0).lte(1),
+    historical_baseline: z.number().gte(0).lte(1),
+    estimated_wait_minutes: z.number().gte(0),
+    load_label: z.enum(["low", "moderate", "high", "unavailable"]),
+    confidence: z.number().gte(0).lte(1),
+  })
+  .strict();
+export type OccupancyEstimate = z.infer<typeof OccupancyEstimateSchema>;
