@@ -49,6 +49,7 @@ Kurallar:
 - MUST: AI asistanına **tüm repo verilmez**. Her oturumda yalnızca `AGENTS.md` + `docs/CONTEXT.md` + ilgili `docs/phases/phase-N.md` + dokunulacak dosyalar verilir.
 - MUST: Tek dosya ≤ 300 satır; tek fonksiyon ≤ 40 satır (küçük bağlam = az token).
 - MUST: Bir PR / oturum = tek görev; faz dışına taşılmaz.
+- MUST: Ajan terminal komutları onaylı çalışır; yıkıcı komut ve `git push --force` yasak.
 - MUST: Ajan LLM isteklerinde sistem prompt sabit ve kısa; veri **özetlenmiş JSON** olarak gönderilir; çıktı yapılandırılmış ve `max_tokens` sınırlıdır.
 - MUST: Önce kural tabanlı çözüm, LLM yalnızca gerekçe/karşılaştırma için.
 - SHOULD: Aynı sistem prompt için prompt caching; tekrar eden sorgularda sonuç önbelleği.
