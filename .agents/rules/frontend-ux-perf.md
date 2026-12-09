@@ -1,8 +1,8 @@
 ---
-description: UI/UX ve performans kuralları (frontend)
+trigger: glob
 globs: frontend/src/**/*.{ts,tsx}
-alwaysApply: false
 ---
+# UI/UX ve performans kuralları (frontend)
 - Her ekran: yükleniyor / boş / hata / başarılı durumu.
 - Durum yalnız renkle verilmez: renk + ikon + metin. WCAG AA, klavye erişimi.
 - WebSocket delta mesajları; Zod ile şema doğrula; güncellemeleri `requestAnimationFrame` ile grupla.
