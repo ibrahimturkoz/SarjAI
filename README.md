@@ -9,9 +9,9 @@ Bu paket, ŞarjAI projesinin **faz bazlı yol haritasını, geliştirme kurallar
 | `docs/PROJE_RAPORU.md` | Profesyonel proje raporu (özet, mimari, fazlar, metrikler, riskler) |
 | `ROADMAP.md` | 7 faz, her faz = 1 branch, görev/çıktı/kabul kriterleri |
 | `RULES.md` | Güvenlik, performans, UX, token, kod ve Git kuralları |
-| `.cursor/rules/` | Cursor kuralları (çekirdek, güvenlik, UI/performans) |
-| `docs/CURSOR_KULLANIM.md` | Cursor ile çalışma rehberi |
-| `AGENTS.md` | AI kod asistanı (Cursor/Antigravity) için kısa kural dosyası (`.cursorrules` ile aynı) |
+| `.agents/rules/`, `.agent/workflows/` | Antigravity kuralları (çekirdek, güvenlik, UI/performans) |
+| `docs/ANTIGRAVITY_KULLANIM.md` | Antigravity ile çalışma rehberi |
+| `AGENTS.md` | AI kod asistanı (Antigravity) için kısa kural dosyası (`.cursorrules` ile aynı) |
 | `docs/BRANCH_STRATEJISI.md` | Branch, commit, PR ve merge kuralları |
 | `docs/phases/phase-N.md` | Her faz için tek sayfalık "bağlam paketi" (token dostu) |
 | `docs/CONTEXT.md` | Projenin kısa canlı hafızası (AI'a her seferinde bu verilir) |

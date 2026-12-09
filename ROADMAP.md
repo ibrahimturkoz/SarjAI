@@ -1,11 +1,11 @@
-# ŞarjAI Yol Haritası — 7 Faz / 7 Branch (Cursor ile 3 hafta + 1 hafta tampon)
+# ŞarjAI Yol Haritası — 7 Faz / 7 Branch (Antigravity ile 3 hafta + 1 hafta tampon)
 
-Toplam: **~62 saat** (Cursor ile) = **3 hafta çekirdek (haftada ~20 saat)** + **1 hafta tampon (~12 saat)**. Her faz kendi branch'inde geliştirilir, `develop`'a PR ile birleşir, faz sonunda tag atılır.
+Toplam: **~62 saat** (Antigravity ile) = **3 hafta çekirdek (haftada ~20 saat)** + **1 hafta tampon (~12 saat)**. Her faz kendi branch'inde geliştirilir, `develop`'a PR ile birleşir, faz sonunda tag atılır.
 
 ## Genel Bakış
 | Faz | Branch | Hafta | Saat | Ana Çıktı | Öncelikli Kriter |
 |---|---|---|---|---|---|
-| 0 | `phase/0-foundation` | 1 | 4 | Şema + iskelet + Cursor kuralları + CI | Güvenlik, Modern şablon |
+| 0 | `phase/0-foundation` | 1 | 4 | Şema + iskelet + Antigravity kuralları + CI | Güvenlik, Modern şablon |
 | 1 | `phase/1-simulator` | 1 | 6 | Araç ve istasyon simülatörü v1 | Performans |
 | 2 | `phase/2-dashboard` | 1–2 | 14 | Canlı harita, durum kartları, tetikleme paneli | UI/UX, Performans |
 | 3 | `phase/3-models` | 2 | 8 | Menzil modeli, doluluk tahmini | Performans |
