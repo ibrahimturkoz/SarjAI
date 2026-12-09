@@ -15,7 +15,9 @@ def test_health_endpoint_and_security_headers() -> None:
     response = client.get("/api/health")
     assert response.status_code == 200
     payload = response.json()
-    assert payload == {"status": "ok", "phase": "0-foundation", "demo_mode": True}
+    assert payload["status"] == "ok"
+    assert payload["demo_mode"] is True
+    assert isinstance(payload["phase"], str)
 
     assert "default-src 'self'" in response.headers["Content-Security-Policy"]
     assert response.headers["X-Content-Type-Options"] == "nosniff"

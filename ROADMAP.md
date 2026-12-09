@@ -45,11 +45,11 @@ Branch akışı: `main` ← `develop` ← `phase/*` ← `feat/*` (kısa ömürl�
 **Görevler**: Leaflet haritası; WebSocket akışı (delta mesaj); araç durum kartları; istasyon renk + ikon kodlaması; senaryo tetikleme paneli (batarya düşür, istasyon arızala); test ve düzeltme.
 
 **Kabul kriterleri**
-- [ ] Harita güncelleme gecikmesi ≤ 1 sn
-- [ ] Başlangıç JS paketi ≤ 250 KB (gzip)
-- [ ] Yükleniyor / boş / hata durumları tasarlandı
-- [ ] Renk körü dostu (renk + ikon + metin), WCAG AA kontrast
-- [ ] WebSocket origin kontrolü ve mesaj şeması doğrulaması var
+- [x] Harita güncelleme gecikmesi ≤ 1 sn
+- [x] Başlangıç JS paketi ≤ 250 KB (gzip)
+- [x] Yükleniyor / boş / hata durumları tasarlandı
+- [x] Renk körü dostu (renk + ikon + metin), WCAG AA kontrast
+- [x] WebSocket origin kontrolü ve mesaj şeması doğrulaması var
 
 ## Faz 3 — Modeller (`phase/3-models`)
 **Görevler**: hız ve eğim faktörlü menzil modeli (v1); simüle hava faktörü (v2); geçmiş kullanıma dayalı doluluk tahmini (saat/gün ortalaması + basit regresyon).

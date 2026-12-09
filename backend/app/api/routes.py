@@ -1,9 +1,13 @@
-"""Temel API yönlendiricisi (Faz 0 sağlık kontrolü)."""
+"""HTTP API uç noktaları: sağlık, anlık durum ve DEMO_MODE senaryo tetikleme."""
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request, status
 
+from app.api.hub import LiveSimulationHub
 from app.core.config import Settings
+from app.core.rate_limit import SlidingWindowRateLimiter
 from app.schemas.common import HealthResponse
+from app.schemas.scenario import Scenario
+from app.schemas.ws import WsDeltaMessage, WsSnapshotMessage
 
 api_router = APIRouter(prefix="/api", tags=["system"])
 
@@ -14,6 +18,47 @@ async def get_health(request: Request) -> HealthResponse:
     settings: Settings = request.app.state.settings
     return HealthResponse(
         status="ok",
-        phase="0-foundation",
+        phase="2-dashboard",
         demo_mode=settings.demo_mode,
     )
+
+
+@api_router.get("/state", response_model=WsSnapshotMessage)
+async def get_initial_state(request: Request) -> WsSnapshotMessage:
+    """Dashboard ilk yüklemesi için anlık simülasyon durumunu döndürür."""
+    hub: LiveSimulationHub = request.app.state.hub
+    return hub.snapshot_message()
+
+
+@api_router.post("/scenarios/trigger", response_model=WsDeltaMessage)
+async def trigger_scenario_endpoint(
+    scenario: Scenario,
+    request: Request,
+) -> WsDeltaMessage:
+    """DEMO_MODE aktifken hız sınırlamalı olarak senaryo tetikler ve delta yayar."""
+    settings: Settings = request.app.state.settings
+    if not settings.demo_mode:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Senaryo tetikleme yalnızca DEMO_MODE=true iken aktiftir.",
+        )
+
+    limiter: SlidingWindowRateLimiter = request.app.state.rate_limiter
+    client_ip = request.client.host if request.client else "unknown"
+    if not limiter.allow(client_ip):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Dakika başına senaryo tetikleme sınırına ulaşıldı.",
+        )
+
+    hub: LiveSimulationHub = request.app.state.hub
+    try:
+        delta = hub.trigger_and_diff(scenario)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        ) from exc
+
+    await hub.broadcast_delta(delta)
+    return delta

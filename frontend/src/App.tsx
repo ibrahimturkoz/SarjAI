@@ -1,72 +1,74 @@
-import { useEffect, useState } from "react";
-import { AlertCircle, BatteryCharging, Loader2, Moon, Sun } from "lucide-react";
-import { StatusBadge } from "./components/StatusBadge";
-import { HealthResponseSchema, type HealthResponse } from "./lib/schemas";
+import { useCallback, useEffect, useState } from "react";
+import {
+  AlertCircle,
+  BatteryCharging,
+  Loader2,
+  Moon,
+  Radio,
+  Sun,
+  WifiOff,
+} from "lucide-react";
+import { DashboardReadyView } from "./features/DashboardReadyView";
+import { applyDelta, applySnapshot, type LiveDashboardState } from "./lib/live-state";
+import {
+  WsSnapshotMessageSchema,
+  type Scenario,
+  type WsServerMessage,
+} from "./lib/schemas";
+import {
+  connectLiveStream,
+  postScenarioTrigger,
+  type ConnectionState,
+} from "./lib/ws-client";
 
 export type ViewState = "loading" | "empty" | "error" | "ready";
 
-interface AppProps {
+export interface AppProps {
   initialState?: ViewState;
+  initialData?: LiveDashboardState;
+  autoConnect?: boolean;
   autoFetchHealth?: boolean;
 }
 
-export function App({
-  initialState = "loading",
-  autoFetchHealth = true,
-}: AppProps): JSX.Element {
-  const [viewState, setViewState] = useState<ViewState>(initialState);
-  const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [darkMode, setDarkMode] = useState<boolean>(false);
+const DEFAULT_DATA: LiveDashboardState = {
+  tick: 0,
+  demoMode: true,
+  vehicles: [],
+  stations: [],
+};
 
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", darkMode);
-  }, [darkMode]);
+interface TopBarProps {
+  tick: number;
+  connState: ConnectionState;
+  darkMode: boolean;
+  onToggleTheme: () => void;
+}
 
-  useEffect(() => {
-    if (!autoFetchHealth) {
-      return;
-    }
-    let cancelled = false;
-    fetch("/api/health")
-      .then((res) => res.json())
-      .then((raw: unknown) => {
-        if (cancelled) {
-          return;
-        }
-        const parsed = HealthResponseSchema.safeParse(raw);
-        if (parsed.success) {
-          setHealth(parsed.data);
-          setViewState("ready");
-        } else {
-          setViewState("error");
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setViewState("empty");
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [autoFetchHealth]);
-
+function TopBar({ tick, connState, darkMode, onToggleTheme }: TopBarProps): JSX.Element {
   return (
-    <div className="min-h-screen bg-surface text-ink">
-      <header className="border-b border-slate-200 bg-panel px-4 py-3 dark:border-slate-800">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <BatteryCharging className="h-6 w-6 text-accent" aria-hidden="true" />
-            <div>
-              <h1 className="text-lg font-bold tracking-tight">ŞarjAI</h1>
-              <p className="text-xs text-muted">
-                Akıllı Menzil ve Şarj Rotalama Asistanı · Faz 0 İskeleti
-              </p>
-            </div>
+    <header className="border-b border-slate-200 bg-panel px-4 py-3 dark:border-slate-800">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <BatteryCharging className="h-6 w-6 text-accent" aria-hidden="true" />
+          <div>
+            <h1 className="text-lg font-bold tracking-tight">ŞarjAI</h1>
+            <p className="text-xs text-muted">
+              Canlı Menzil ve Şarj Rotalama Dashboard · Adım #{tick}
+            </p>
           </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 px-3 py-1 text-xs font-semibold dark:border-slate-700">
+            {connState === "live" ? (
+              <Radio className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+            ) : (
+              <WifiOff className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+            )}
+            <span>{connState === "live" ? "Canlı WS" : "Yerel / Beklemede"}</span>
+          </span>
           <button
             type="button"
-            onClick={() => setDarkMode((prev) => !prev)}
+            onClick={onToggleTheme}
             aria-label={darkMode ? "Açık temaya geç" : "Koyu temaya geç"}
             className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
           >
@@ -78,59 +80,138 @@ export function App({
             <span>{darkMode ? "Açık" : "Koyu"}</span>
           </button>
         </div>
-      </header>
+      </div>
+    </header>
+  );
+}
 
-      <main className="mx-auto max-w-5xl space-y-6 px-4 py-8">
-        <section
-          aria-live="polite"
-          className="rounded-xl border border-slate-200 bg-panel p-6 shadow-sm dark:border-slate-800"
-        >
-          {viewState === "loading" && (
-            <div className="flex items-center gap-3 text-sm text-muted">
-              <Loader2 className="h-5 w-5 animate-spin text-accent" aria-hidden="true" />
-              <span>Sistem durumu kontrol ediliyor...</span>
-            </div>
-          )}
+export function App({
+  initialState = "loading",
+  initialData,
+  autoConnect = true,
+  autoFetchHealth,
+}: AppProps): JSX.Element {
+  const shouldConnect = autoFetchHealth !== undefined ? autoFetchHealth : autoConnect;
+  const [viewState, setViewState] = useState<ViewState>(initialState);
+  const [data, setData] = useState<LiveDashboardState>(initialData ?? DEFAULT_DATA);
+  const [connState, setConnState] = useState<ConnectionState>("connecting");
+  const [errorDetail, setErrorDetail] = useState<string>(
+    "Veri akışı şema doğrulamasından geçemedi.",
+  );
+  const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(null);
+  const [darkMode, setDarkMode] = useState<boolean>(false);
 
-          {viewState === "empty" && (
-            <div className="space-y-2">
-              <p className="font-semibold">Henüz aktif simülasyon verisi yok</p>
-              <p className="text-sm text-muted">
-                Backend servisi başlatıldığında simülasyon ve istasyon akışı burada
-                görünecek.
-              </p>
-            </div>
-          )}
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", darkMode);
+  }, [darkMode]);
 
-          {viewState === "error" && (
-            <div
-              role="alert"
-              className="flex items-center gap-3 rounded-lg border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-900 dark:text-rose-200"
-            >
-              <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
-              <span>Sağlık yanıtı şema doğrulamasından geçemedi.</span>
-            </div>
-          )}
+  const handleBatch = useCallback((messages: WsServerMessage[]): void => {
+    for (const msg of messages) {
+      if (msg.type === "error") {
+        setErrorDetail(msg.detail);
+        setViewState("error");
+        return;
+      }
+      if (msg.type === "snapshot") {
+        setData(applySnapshot(msg));
+        setViewState(
+          msg.vehicles.length === 0 && msg.stations.length === 0 ? "empty" : "ready",
+        );
+      } else {
+        setData((prev) => applyDelta(prev, msg));
+      }
+    }
+  }, []);
 
-          {viewState === "ready" && (
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-base font-semibold">Altyapı Hazır</h2>
-                  <p className="text-sm text-muted">
-                    Aktif faz: {health?.phase ?? "0-foundation"} · Demo modu:{" "}
-                    {health?.demo_mode ? "Açık" : "Kapalı"}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <StatusBadge status="available" />
-                  <StatusBadge status="occupied" />
-                  <StatusBadge status="faulted" />
-                </div>
-              </div>
-            </div>
-          )}
-        </section>
+  useEffect(() => {
+    if (!shouldConnect) return;
+    let active = true;
+    const stopWs = connectLiveStream({
+      onBatch: handleBatch,
+      onStatusChange: (st) => {
+        if (!active) return;
+        setConnState(st);
+        if (st === "error") setViewState("error");
+      },
+    });
+    fetch("/api/state")
+      .then((res) => res.json())
+      .then((raw: unknown) => {
+        if (!active) return;
+        const parsed = WsSnapshotMessageSchema.safeParse(raw);
+        if (!parsed.success) {
+          setViewState("error");
+          return;
+        }
+        setData(applySnapshot(parsed.data));
+        setViewState(
+          parsed.data.vehicles.length === 0 && parsed.data.stations.length === 0
+            ? "empty"
+            : "ready",
+        );
+      })
+      .catch(() => {
+        if (active) setViewState((prev) => (prev === "loading" ? "empty" : prev));
+      });
+    return () => {
+      active = false;
+      stopWs();
+    };
+  }, [shouldConnect, handleBatch]);
+
+  const handleTrigger = async (scenario: Scenario): Promise<void> => {
+    const delta = await postScenarioTrigger(scenario);
+    setData((prev) => applyDelta(prev, delta));
+  };
+
+  return (
+    <div className="min-h-screen bg-surface text-ink">
+      <TopBar
+        tick={data.tick}
+        connState={connState}
+        darkMode={darkMode}
+        onToggleTheme={() => setDarkMode((prev) => !prev)}
+      />
+      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6">
+        {viewState === "loading" && (
+          <section
+            aria-live="polite"
+            className="flex items-center gap-3 rounded-xl border border-slate-200 bg-panel p-6 text-sm text-muted dark:border-slate-800"
+          >
+            <Loader2 className="h-5 w-5 animate-spin text-accent" aria-hidden="true" />
+            <span>Sistem durumu kontrol ediliyor...</span>
+          </section>
+        )}
+        {viewState === "empty" && (
+          <section
+            aria-live="polite"
+            className="space-y-2 rounded-xl border border-slate-200 bg-panel p-6 dark:border-slate-800"
+          >
+            <p className="font-semibold">Henüz aktif simülasyon verisi yok</p>
+            <p className="text-sm text-muted">
+              Backend servisi başlatıldığında araç ve istasyon akışı burada görünecek.
+            </p>
+          </section>
+        )}
+        {viewState === "error" && (
+          <section
+            role="alert"
+            className="flex items-center gap-3 rounded-xl border border-rose-500/40 bg-rose-500/10 p-5 text-sm text-rose-900 dark:text-rose-200"
+          >
+            <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span>{errorDetail}</span>
+          </section>
+        )}
+        {viewState === "ready" && (
+          <DashboardReadyView
+            data={data}
+            selectedVehicleId={selectedVehicleId}
+            onSelectVehicle={(id) =>
+              setSelectedVehicleId((prev) => (prev === id ? null : id))
+            }
+            onTriggerScenario={handleTrigger}
+          />
+        )}
       </main>
     </div>
   );
