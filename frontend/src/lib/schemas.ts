@@ -1,0 +1,108 @@
+import { z } from "zod";
+
+export const OperationalStatusSchema = z.enum(["available", "occupied", "faulted"]);
+export type OperationalStatus = z.infer<typeof OperationalStatusSchema>;
+
+export const ConnectorTypeSchema = z.enum(["CCS2", "CHAdeMO", "Type2"]);
+export type ConnectorType = z.infer<typeof ConnectorTypeSchema>;
+
+export const ScenarioTypeSchema = z.enum(["normal", "critical_battery", "station_fault"]);
+export type ScenarioType = z.infer<typeof ScenarioTypeSchema>;
+
+export const HealthResponseSchema = z
+  .object({
+    status: z.string().min(2).max(16),
+    phase: z.string().min(1).max(32),
+    demo_mode: z.boolean(),
+  })
+  .strict();
+export type HealthResponse = z.infer<typeof HealthResponseSchema>;
+
+export const ConnectorSchema = z
+  .object({
+    id: z.string().min(1).max(64),
+    connector_type: ConnectorTypeSchema,
+    max_power_kw: z.number().gt(0).lte(500),
+    status: OperationalStatusSchema.default("available"),
+  })
+  .strict();
+export type Connector = z.infer<typeof ConnectorSchema>;
+
+export const StationSchema = z
+  .object({
+    id: z.string().min(1).max(64),
+    name: z.string().min(1).max(120),
+    lat: z.number().gte(-90).lte(90),
+    lon: z.number().gte(-180).lte(180),
+    status: OperationalStatusSchema.default("available"),
+    connectors: z.array(ConnectorSchema).min(1).max(32),
+    queue_count: z.number().int().gte(0).lte(100).default(0),
+    price_per_kwh: z.number().gte(0).lte(100),
+  })
+  .strict();
+export type Station = z.infer<typeof StationSchema>;
+
+export const VehicleSchema = z
+  .object({
+    id: z.string().min(1).max(64),
+    name: z.string().min(1).max(120),
+    lat: z.number().gte(-90).lte(90),
+    lon: z.number().gte(-180).lte(180),
+    battery_soc: z.number().gte(0).lte(100),
+    battery_capacity_kwh: z.number().gt(0).lte(300),
+    speed_kmh: z.number().gte(0).lte(250),
+    slope_pct: z.number().gte(-30).lte(30).default(0),
+    ambient_temp_c: z.number().gte(-40).lte(60).default(20),
+    destination_lat: z.number().gte(-90).lte(90),
+    destination_lon: z.number().gte(-180).lte(180),
+  })
+  .strict();
+export type Vehicle = z.infer<typeof VehicleSchema>;
+
+export const ScenarioSchema = z
+  .object({
+    id: z.string().min(1).max(64),
+    scenario_type: ScenarioTypeSchema,
+    seed: z.number().int().gte(0).lte(2147483647).default(42),
+    target_vehicle_id: z.string().min(1).max(64).nullable().optional(),
+    target_station_id: z.string().min(1).max(64).nullable().optional(),
+    battery_drop_to_soc: z.number().gte(0).lte(100).nullable().optional(),
+  })
+  .strict();
+export type Scenario = z.infer<typeof ScenarioSchema>;
+
+export const StationCandidateSchema = z
+  .object({
+    station_id: z.string().min(1).max(64),
+    station_name: z.string().min(1).max(120),
+    travel_minutes: z.number().gte(0).lte(1440),
+    wait_minutes: z.number().gte(0).lte(1440),
+    charge_minutes: z.number().gte(0).lte(1440),
+    total_minutes: z.number().gte(0).lte(4320),
+    predicted_occupancy: z.number().gte(0).lte(1),
+  })
+  .strict();
+export type StationCandidate = z.infer<typeof StationCandidateSchema>;
+
+export const RecommendationSchema = z
+  .object({
+    id: z.string().min(1).max(64),
+    vehicle_id: z.string().min(1).max(64),
+    recommended_station_id: z.string().min(1).max(64),
+    summary: z.string().min(1).max(280),
+    rationale: z.array(z.string().min(1)).min(1).max(10),
+    alternatives: z.array(StationCandidateSchema).min(2).max(10),
+    confidence: z.number().gte(0).lte(1),
+    is_fallback: z.boolean().default(true),
+    created_at: z.string().datetime(),
+  })
+  .strict()
+  .refine(
+    (data) =>
+      data.alternatives.some((item) => item.station_id === data.recommended_station_id),
+    {
+      message: "recommended_station_id must exist within alternatives",
+      path: ["recommended_station_id"],
+    },
+  );
+export type Recommendation = z.infer<typeof RecommendationSchema>;
