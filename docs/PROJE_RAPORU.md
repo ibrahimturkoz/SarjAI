@@ -107,4 +107,4 @@ Delta mesajlar, TTL önbellek, işaretçi kümeleme, `requestAnimationFrame` ile
 Canlı dashboard · dinamik menzil ve doluluk modelleri · karşılaştırmalı gerekçeli ajan · açıklanabilirlik paneli · 3 senaryolu uçtan uca demo · proje raporu ve sunum.
 
 ## 14. Paket İçeriği
-`README.md`, `ROADMAP.md`, `RULES.md`, `AGENTS.md` / `.cursorrules`, `docs/BRANCH_STRATEJISI.md`, `docs/CONTEXT.md`, `docs/ANTIGRAVITY_KULLANIM.md`, `.agents/rules/`, `.agent/workflows/`, `docs/phases/phase-0…6.md`, `templates/`, `.github/pull_request_template.md`.
+`README.md`, `ROADMAP.md`, `RULES.md`, `AGENTS.md`, `docs/BRANCH_STRATEJISI.md`, `docs/CONTEXT.md`, `docs/ANTIGRAVITY_KULLANIM.md`, `.agents/rules/`, `.agent/workflows/`, `docs/phases/phase-0…6.md`, `templates/`, `.github/pull_request_template.md`.
