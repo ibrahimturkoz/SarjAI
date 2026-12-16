@@ -18,7 +18,7 @@ async def get_health(request: Request) -> HealthResponse:
     settings: Settings = request.app.state.settings
     return HealthResponse(
         status="ok",
-        phase="2-dashboard",
+        phase="3-models",
         demo_mode=settings.demo_mode,
     )
 

@@ -1,20 +1,17 @@
-# Faz 5 — Açıklanabilirlik ve Yeniden Planlama
-Branch: `phase/5-explain-replan` · Süre: 10 saat (Hafta 3) · Öncelik: UI/UX
+# Faz 5 — AI Karar Ajanı ve Çoklu İstasyon Puanlama Çekirdeği
+Branch: `phase/5-agent-core` · Süre: 12 saat (Hafta 3) · Öncelik: Güvenlik, Token Dostu Mimari
 
-## Bağlam (AI'a verilecek asgari bilgi)
-Ajan adımları UI'da gösterilir; anomali yeniden plan tetikler.
+## Bağlam
+Faz 3 modeller ve Faz 4 rotalama motoru hazır. Önce deterministik kural tabanlı puanlama ajanı, üzerine olay anında devreye giren allowlist korumalı LLM gerekçe katmanı.
 
 ## Yapılacaklar
-- Düşünme adımları paneli (kademeli açılır)
-- Dinamik yeniden planlama
-- Eski/yeni rota görselleştirme
-- Uçtan uca test
+- Kural tabanlı çoklu istasyon puanlama matrisi (yol + kuyruk + CC-CV şarj + TL maliyet + güvenlik skoru)
+- Yapılandırılmış düşünme adımları (`ReasoningStep`) üreticisi (≥ 3 alternatif karşılaştırması)
+- Olay tabanlı LLM tool-calling adaptörü (allowlist araçlar, ≤ 2.000 token bağlam, JSON şema doğrulama, hata anında otomatik kural tabanlı fallback)
+- `/api/agent/recommend` ucu ve prompt-injection / fallback birim testleri
 
 ## Bitti Sayılır
-Anomali→öneri ≤5sn; klavye erişimi; E2E yeşil.
+LLM kapalıyken %100 çalışır; ≥ 3 alternatif puanlar; allowlist ve şema doğrulama testleri yeşil.
 
 ## Dokunulacak Klasörler
-backend/app/agent, frontend/src/features
-
-## Antigravity İpucu
-Yeni konuşma aç, `docs/CONTEXT.md` ve bu dosyayı bağlam ver, tek görev iste. Büyük işte Planning modu; plan'ı onaylamadan uygulama başlatma. Bitince diff'i oku ve `make lint test` çalıştır.
+backend/app/agent, backend/app/schemas, backend/app/api, backend/tests

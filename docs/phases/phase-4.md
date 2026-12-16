@@ -1,20 +1,17 @@
-# Faz 4 — Ajan Çekirdeği
-Branch: `phase/4-agent-core` · Süre: 12 saat (Hafta 2–3) · Öncelik: Güvenlik, Token
+# Faz 4 — Çok Kriterli Koridor Grafı ve Şarj Rotalama Motoru
+Branch: `phase/4-routing-engine` · Süre: 10 saat (Hafta 2) · Öncelik: Algoritma, Performans
 
-## Bağlam (AI'a verilecek asgari bilgi)
-Önce kural tabanlı ajan, sonra LLM tool-calling.
+## Bağlam
+Faz 3 fiziksel menzil, CC-CV şarj eğrisi ve doluluk modelleri hazır. İstanbul–Ankara koridorunda çok kriterli şarj durağı ve hedef çıkış SoC optimizasyonu.
 
 ## Yapılacaklar
-- Araç allowlist + şema doğrulama
-- Senaryo karşılaştırma (yol+bekleme+şarj)
-- Gerekçeli öneri (JSON çıktı, max_tokens sınırlı)
-- LLM kapalıyken fallback
+- Koridor segment grafı (mesafe, Bolu Dağı tırmanışı dahil eğim profili, istasyon sapma mesafeleri)
+- 3 optimizasyon stratejisi: `fastest` (En Hızlı), `economical` (En Ekonomik), `safe` (En Güvenli Batarya)
+- Dinamik çıkış SoC seçimi (ör. `fastest` için ~%80 CC-CV eşiği, `safe` için yüksek tampon)
+- `/api/routing/plan` ucu ve kapsamlı koridor birim testleri
 
 ## Bitti Sayılır
-≥2 alternatif + gerekçe; bağlam ≤2000 token; injection testleri.
+3 strateji tutarlı ve ayrışan planlar üretir; hiçbir segmentte SoC <%5 altına düşmez; planlama p95 < 30 ms.
 
 ## Dokunulacak Klasörler
-backend/app/agent
-
-## Antigravity İpucu
-Yeni konuşma aç, `docs/CONTEXT.md` ve bu dosyayı bağlam ver, tek görev iste. Büyük işte Planning modu; plan'ı onaylamadan uygulama başlatma. Bitince diff'i oku ve `make lint test` çalıştır.
+backend/app/routing, backend/app/schemas, backend/app/api, backend/tests
