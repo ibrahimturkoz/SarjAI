@@ -18,6 +18,15 @@ from app.schemas.models import (
     WeatherCondition,
 )
 from app.schemas.recommendation import Recommendation, StationCandidate
+from app.schemas.routing import (
+    ChargingStopPlan,
+    CorridorSegmentTrace,
+    RoutePlanRequest,
+    RoutePlanResponse,
+    RouteWaypoint,
+    RoutingStrategy,
+    WaypointKind,
+)
 from app.schemas.scenario import Scenario
 from app.schemas.station import Connector, Station
 from app.schemas.vehicle import Vehicle
@@ -32,8 +41,10 @@ __all__ = [
     "ChargingCurvePoint",
     "ChargingEstimate",
     "ChargingRequest",
+    "ChargingStopPlan",
     "Connector",
     "ConnectorType",
+    "CorridorSegmentTrace",
     "HealthResponse",
     "LoadLabel",
     "OccupancyEstimate",
@@ -42,11 +53,16 @@ __all__ = [
     "RangeEstimate",
     "RangeRequest",
     "Recommendation",
+    "RoutePlanRequest",
+    "RoutePlanResponse",
+    "RouteWaypoint",
+    "RoutingStrategy",
     "Scenario",
     "ScenarioType",
     "Station",
     "StationCandidate",
     "Vehicle",
+    "WaypointKind",
     "WeatherCondition",
     "WsClientCommand",
     "WsDeltaMessage",

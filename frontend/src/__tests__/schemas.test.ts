@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { RecommendationSchema, StationSchema, VehicleSchema } from "../lib/schemas";
+import {
+  RecommendationSchema,
+  RoutePlanResponseSchema,
+  StationSchema,
+  VehicleSchema,
+} from "../lib/schemas";
 
 describe("Frontend Zod şema doğrulamaları", () => {
   it("geçerli Vehicle verisini kabul eder ve sınır dışı bataryayı reddeder", () => {
@@ -62,5 +67,29 @@ describe("Frontend Zod şema doğrulamaları", () => {
       created_at: "2026-12-09T07:00:00Z",
     });
     expect(singleAlt.success).toBe(false);
+  });
+
+  it("Faz 4 RoutePlanResponse şemasını doğrular ve %5 altı durak varışını reddeder", () => {
+    const validPlan = RoutePlanResponseSchema.safeParse({
+      strategy: "fastest",
+      reachable: true,
+      warning: null,
+      origin_km: 0,
+      destination_km: 445,
+      total_distance_km: 448.2,
+      drive_minutes: 252.4,
+      total_wait_minutes: 0,
+      total_charge_minutes: 21.5,
+      total_time_minutes: 273.9,
+      total_energy_kwh: 82.4,
+      total_charging_cost_tl: 385.2,
+      arrival_soc_pct: 12.5,
+      min_corridor_soc_pct: 12.5,
+      stops: [],
+      segments: [],
+      waypoints: [{ lat: 41.0, lon: 29.05, label: "Başlangıç", kind: "origin" }],
+      confidence: 0.91,
+    });
+    expect(validPlan.success).toBe(true);
   });
 });

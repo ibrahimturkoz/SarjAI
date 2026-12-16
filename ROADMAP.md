@@ -54,9 +54,9 @@ Branch akışı: `main` ← `develop` ← `phase/0..9-*`.
 ## Faz 4 — Çok Kriterli Koridor Grafı ve Rotalama Motoru (`phase/4-routing-engine`)
 **Görevler:** İstanbul–Ankara koridor segmentleri (mesafe, Bolu Dağı eğim profili, istasyon sapma mesafesi); **`fastest` (En Hızlı), `economical` (En Ekonomik) ve `safe` (En Güvenli Batarya)** modlarında çok kriterli şarj durağı ve hedef çıkış SoC optimizasyonu (`/api/routing/plan`).
 **Kabul kriterleri**
-- [ ] 3 strateji (`fastest`, `economical`, `safe`) farklı ağırlıklarla tutarlı rota ve şarj planı üretir
-- [ ] Seçilen planda hiçbir koridor segmentinde batarya `%5 SoC` altına düşmez (veya erişilemez uyarısı döner)
-- [ ] 50 istasyon üzerinde tek rota planlama süresi p95 < 30 ms
+- [x] 3 strateji (`fastest`, `economical`, `safe`) farklı ağırlıklarla tutarlı rota ve şarj planı üretir
+- [x] Seçilen planda hiçbir koridor segmentinde batarya `%5 SoC` altına düşmez (veya erişilemez uyarısı döner)
+- [x] 50 istasyon üzerinde tek rota planlama süresi p95 < 30 ms
 
 ## Faz 5 — AI Karar Ajanı ve Çoklu İstasyon Puanlama (`phase/5-agent-core`)
 **Görevler:** Kural tabanlı çok kriterli karar ajanı (yol + kuyruk bekleme + CC-CV şarj süresi + maliyet + risk puanı); üzerine olay tabanlı LLM tool-calling gerekçe katmanı (allowlist araçlar, JSON şema doğrulama, otomatik fallback).

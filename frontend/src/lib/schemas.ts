@@ -191,3 +191,78 @@ export const OccupancyEstimateSchema = z
   })
   .strict();
 export type OccupancyEstimate = z.infer<typeof OccupancyEstimateSchema>;
+
+export const RoutingStrategySchema = z.enum(["fastest", "economical", "safe"]);
+export type RoutingStrategy = z.infer<typeof RoutingStrategySchema>;
+
+export const ChargingStopPlanSchema = z
+  .object({
+    station_id: z.string().min(1).max(64),
+    station_name: z.string().min(1).max(120),
+    lat: z.number().gte(-90).lte(90),
+    lon: z.number().gte(-180).lte(180),
+    corridor_km: z.number().gte(0).lte(600),
+    detour_km: z.number().gte(0).lte(120),
+    arrival_soc_pct: z.number().gte(5).lte(100),
+    exit_soc_pct: z.number().gt(5).lte(100),
+    connector_max_power_kw: z.number().gt(0).lte(500),
+    wait_minutes: z.number().gte(0).lte(1440),
+    charge_minutes: z.number().gt(0).lte(1440),
+    detour_minutes: z.number().gte(0).lte(240),
+    energy_added_kwh: z.number().gt(0).lte(300),
+    estimated_cost_tl: z.number().gte(0).lte(30000),
+    price_per_kwh: z.number().gte(0).lte(100),
+    predicted_occupancy: z.number().gte(0).lte(1),
+  })
+  .strict();
+export type ChargingStopPlan = z.infer<typeof ChargingStopPlanSchema>;
+
+export const CorridorSegmentTraceSchema = z
+  .object({
+    segment_id: z.string().min(1).max(32),
+    name: z.string().min(1).max(80),
+    start_km: z.number().gte(0).lte(600),
+    end_km: z.number().gte(0).lte(600),
+    distance_km: z.number().gt(0).lte(600),
+    slope_pct: z.number().gte(-30).lte(30),
+    entry_soc_pct: z.number().gte(0).lte(100),
+    exit_soc_pct: z.number().gte(0).lte(100),
+    end_lat: z.number().gte(-90).lte(90),
+    end_lon: z.number().gte(-180).lte(180),
+  })
+  .strict();
+export type CorridorSegmentTrace = z.infer<typeof CorridorSegmentTraceSchema>;
+
+export const RouteWaypointSchema = z
+  .object({
+    lat: z.number().gte(-90).lte(90),
+    lon: z.number().gte(-180).lte(180),
+    label: z.string().min(1).max(120),
+    kind: z.enum(["origin", "corridor", "charging_stop", "destination"]),
+  })
+  .strict();
+export type RouteWaypoint = z.infer<typeof RouteWaypointSchema>;
+
+export const RoutePlanResponseSchema = z
+  .object({
+    strategy: RoutingStrategySchema,
+    reachable: z.boolean(),
+    warning: z.string().max(280).nullable(),
+    origin_km: z.number().gte(0).lte(600),
+    destination_km: z.number().gte(0).lte(600),
+    total_distance_km: z.number().gte(0).lte(1200),
+    drive_minutes: z.number().gte(0).lte(2880),
+    total_wait_minutes: z.number().gte(0).lte(2880),
+    total_charge_minutes: z.number().gte(0).lte(2880),
+    total_time_minutes: z.number().gte(0).lte(5760),
+    total_energy_kwh: z.number().gte(0).lte(1000),
+    total_charging_cost_tl: z.number().gte(0).lte(50000),
+    arrival_soc_pct: z.number().gte(0).lte(100),
+    min_corridor_soc_pct: z.number().gte(0).lte(100),
+    stops: z.array(ChargingStopPlanSchema).max(10),
+    segments: z.array(CorridorSegmentTraceSchema).max(32),
+    waypoints: z.array(RouteWaypointSchema).max(64),
+    confidence: z.number().gte(0).lte(1),
+  })
+  .strict();
+export type RoutePlanResponse = z.infer<typeof RoutePlanResponseSchema>;
