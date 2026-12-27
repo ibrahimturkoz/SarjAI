@@ -18,7 +18,7 @@ async def get_health(request: Request) -> HealthResponse:
     settings: Settings = request.app.state.settings
     return HealthResponse(
         status="ok",
-        phase="4-routing-engine",
+        phase="5-agent-core",
         demo_mode=settings.demo_mode,
     )
 

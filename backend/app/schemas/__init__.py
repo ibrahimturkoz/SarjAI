@@ -1,5 +1,16 @@
 """ŞarjAI merkezi Pydantic v2 şema dışa aktarımları."""
 
+from app.schemas.agent import (
+    AgentEventType,
+    AgentRecommendRequest,
+    AgentRecommendResponse,
+    AllowedToolName,
+    LlmJustificationOutput,
+    ReasoningStage,
+    ReasoningStep,
+    ScoredStation,
+    ToolCallRecord,
+)
 from app.schemas.common import (
     ConnectorType,
     HealthResponse,
@@ -38,6 +49,10 @@ from app.schemas.ws import (
 )
 
 __all__ = [
+    "AgentEventType",
+    "AgentRecommendRequest",
+    "AgentRecommendResponse",
+    "AllowedToolName",
     "ChargingCurvePoint",
     "ChargingEstimate",
     "ChargingRequest",
@@ -46,12 +61,15 @@ __all__ = [
     "ConnectorType",
     "CorridorSegmentTrace",
     "HealthResponse",
+    "LlmJustificationOutput",
     "LoadLabel",
     "OccupancyEstimate",
     "OccupancyRequest",
     "OperationalStatus",
     "RangeEstimate",
     "RangeRequest",
+    "ReasoningStage",
+    "ReasoningStep",
     "Recommendation",
     "RoutePlanRequest",
     "RoutePlanResponse",
@@ -59,8 +77,10 @@ __all__ = [
     "RoutingStrategy",
     "Scenario",
     "ScenarioType",
+    "ScoredStation",
     "Station",
     "StationCandidate",
+    "ToolCallRecord",
     "Vehicle",
     "WaypointKind",
     "WeatherCondition",

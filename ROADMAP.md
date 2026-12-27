@@ -61,10 +61,10 @@ Branch akışı: `main` ← `develop` ← `phase/0..9-*`.
 ## Faz 5 — AI Karar Ajanı ve Çoklu İstasyon Puanlama (`phase/5-agent-core`)
 **Görevler:** Kural tabanlı çok kriterli karar ajanı (yol + kuyruk bekleme + CC-CV şarj süresi + maliyet + risk puanı); üzerine olay tabanlı LLM tool-calling gerekçe katmanı (allowlist araçlar, JSON şema doğrulama, otomatik fallback).
 **Kabul kriterleri**
-- [ ] LLM kapalıyken veya hata verdiğinde sistem kural tabanlı fallback ile kesintisiz çalışır
-- [ ] Öneri ≥ 3 alternatif istasyonu puanlayıp karşılaştırır ve adım adım gerekçe üretir
-- [ ] Araç izin listesi (allowlist), prompt-injection savunması ve çıktı şema doğrulaması var
-- [ ] Tek öneri için LLM bağlamı ≤ 2.000 token
+- [x] LLM kapalıyken veya hata verdiğinde sistem kural tabanlı fallback ile kesintisiz çalışır
+- [x] Öneri ≥ 3 alternatif istasyonu puanlayıp karşılaştırır ve adım adım gerekçe üretir
+- [x] Araç izin listesi (allowlist), prompt-injection savunması ve çıktı şema doğrulaması var
+- [x] Tek öneri için LLM bağlamı ≤ 2.000 token
 
 ## Faz 6 — Açıklanabilirlik (XAI) ve Canlı Yeniden Planlama UI (`phase/6-explain-replan`)
 **Görevler:** Dashboard üzerinde strateji seçici (`En Hızlı` / `En Ekonomik` / `En Güvenli`); kademeli açılan XAI "Düşünme Adımları" ve alternatif karşılaştırma tablosu; Leaflet haritasında eski rota vs yeni rota çizimi; anomali anında otomatik yeniden planlama.

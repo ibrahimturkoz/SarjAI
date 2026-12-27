@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { AgentRecommendResponseSchema } from "../lib/agent-schemas";
 import {
   RecommendationSchema,
   RoutePlanResponseSchema,
@@ -91,5 +92,71 @@ describe("Frontend Zod şema doğrulamaları", () => {
       confidence: 0.91,
     });
     expect(validPlan.success).toBe(true);
+  });
+
+  it("Faz 5 AgentRecommendResponse şemasını ve en az 3 puanlı adayı doğrular", () => {
+    const candidates = [1, 2, 3].map((idx) => ({
+      station_id: `st-${idx}`,
+      station_name: `İstasyon #${idx}`,
+      corridor_km: idx * 35,
+      detour_km: 1.8,
+      arrival_soc_pct: 40 - idx * 4,
+      target_exit_soc_pct: 80,
+      connector_max_power_kw: 180,
+      travel_minutes: 12 * idx,
+      wait_minutes: 1.5,
+      charge_minutes: 21,
+      total_minutes: 12 * idx + 22.5,
+      energy_added_kwh: 38.5,
+      estimated_cost_tl: 325.0,
+      predicted_occupancy: 0.42,
+      safety_score: 86 - idx * 2,
+      composite_score: 91 - idx * 3,
+    }));
+    const parsed = AgentRecommendResponseSchema.safeParse({
+      strategy: "fastest",
+      event_type: "manual_replan",
+      recommendation: {
+        id: "rec-veh-1-fastest",
+        vehicle_id: "veh-1",
+        recommended_station_id: "st-1",
+        summary: "En Hızlı modda İstasyon #1 önerildi.",
+        rationale: ["En düşük toplam süre", "CC-CV %80 eşiği korundu"],
+        alternatives: candidates.map((c) => ({
+          station_id: c.station_id,
+          station_name: c.station_name,
+          travel_minutes: c.travel_minutes,
+          wait_minutes: c.wait_minutes,
+          charge_minutes: c.charge_minutes,
+          total_minutes: c.total_minutes,
+          predicted_occupancy: c.predicted_occupancy,
+        })),
+        confidence: 0.9,
+        is_fallback: true,
+        created_at: "2026-12-27T01:50:00Z",
+      },
+      scored_candidates: candidates,
+      reasoning_steps: [
+        { step_index: 1, stage: "telemetry", title: "Telemetri", detail: "SoC %42" },
+        { step_index: 2, stage: "filtering", title: "Filtre", detail: "3 aday aktif" },
+        {
+          step_index: 3,
+          stage: "scoring",
+          title: "Puanlama",
+          detail: "CC-CV hesaplandı",
+        },
+        {
+          step_index: 4,
+          stage: "comparison",
+          title: "Karşılaştırma",
+          detail: "3 aday kıyaslandı",
+        },
+      ],
+      tool_calls: [],
+      context_tokens_used: 0,
+      prompt_injection_blocked: false,
+      route_plan: null,
+    });
+    expect(parsed.success).toBe(true);
   });
 });

@@ -3,6 +3,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.agent import ChargingDecisionAgent
+from app.api.agent_routes import agent_router
 from app.api.hub import LiveSimulationHub
 from app.api.models_routes import models_router
 from app.api.routes import api_router
@@ -15,15 +17,7 @@ from app.models import ChargingCurveEstimator, OccupancyEstimator, RangeEstimato
 from app.routing import CorridorRoutePlanner
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
-    """Yapılandırılmış FastAPI uygulamasını oluşturur."""
-    resolved = settings or Settings()
-    application = FastAPI(
-        title="ŞarjAI API",
-        version="0.5.0",
-        docs_url="/api/docs" if resolved.demo_mode else None,
-        redoc_url=None,
-    )
+def _attach_services(application: FastAPI, resolved: Settings) -> None:
     application.state.settings = resolved
     application.state.hub = LiveSimulationHub(resolved)
     application.state.rate_limiter = SlidingWindowRateLimiter(
@@ -32,14 +26,34 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     range_est = RangeEstimator()
     charging_est = ChargingCurveEstimator()
     occupancy_est = OccupancyEstimator()
-    application.state.range_estimator = range_est
-    application.state.charging_estimator = charging_est
-    application.state.occupancy_estimator = occupancy_est
-    application.state.route_planner = CorridorRoutePlanner(
+    planner = CorridorRoutePlanner(
         range_estimator=range_est,
         charging_estimator=charging_est,
         occupancy_estimator=occupancy_est,
     )
+    application.state.range_estimator = range_est
+    application.state.charging_estimator = charging_est
+    application.state.occupancy_estimator = occupancy_est
+    application.state.route_planner = planner
+    application.state.decision_agent = ChargingDecisionAgent(
+        settings=resolved,
+        range_estimator=range_est,
+        charging_estimator=charging_est,
+        occupancy_estimator=occupancy_est,
+        route_planner=planner,
+    )
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    """Yapılandırılmış FastAPI uygulamasını oluşturur."""
+    resolved = settings or Settings()
+    application = FastAPI(
+        title="ŞarjAI API",
+        version="0.6.0",
+        docs_url="/api/docs" if resolved.demo_mode else None,
+        redoc_url=None,
+    )
+    _attach_services(application, resolved)
     application.add_middleware(SecurityHeadersMiddleware)
     application.add_middleware(
         CORSMiddleware,
@@ -48,10 +62,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["GET", "POST"],
         allow_headers=["Content-Type"],
     )
-    application.include_router(api_router)
-    application.include_router(models_router)
-    application.include_router(routing_router)
-    application.include_router(ws_router)
+    for router in (api_router, models_router, routing_router, agent_router, ws_router):
+        application.include_router(router)
     return application
 
 
