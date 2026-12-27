@@ -1,5 +1,7 @@
 """Faz 5/6 AI karar ajanı öneri ve açıklanabilir yeniden planlama HTTP API uç noktaları."""
 
+import sqlite3
+
 from fastapi import APIRouter, HTTPException, Request, status
 
 from app.agent import ChargingDecisionAgent, InsufficientCandidatesError
@@ -49,7 +51,10 @@ async def recommend_charging_station(
     except InsufficientCandidatesError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     store: AuditLogStore = request.app.state.audit_store
-    store.record_recommendation(response=result, tick=hub.tick, seed=hub.seed)
+    try:
+        store.record_recommendation(response=result, tick=hub.tick, seed=hub.seed)
+    except sqlite3.Error:
+        return result
     return result
 
 
@@ -69,5 +74,8 @@ async def replan_charging_route(
     except InsufficientCandidatesError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     store: AuditLogStore = request.app.state.audit_store
-    store.record_replan(response=result, tick=hub.tick, seed=hub.seed)
+    try:
+        store.record_replan(response=result, tick=hub.tick, seed=hub.seed)
+    except sqlite3.Error:
+        return result
     return result

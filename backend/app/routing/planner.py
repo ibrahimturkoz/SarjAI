@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from app.models import ChargingCurveEstimator, OccupancyEstimator, RangeEstimator
+from app.models.cache import TtlCache
 from app.routing.corridor import (
     TOTAL_CORRIDOR_KM,
     oriented_segments,
@@ -143,6 +144,9 @@ def _assemble_response(
     )
 
 
+_EnergyKey = tuple[bool, float, float, float, str]
+
+
 class CorridorRoutePlanner:
     """Faz 3 fizik modellerini birleştiren çok kriterli koridor rota planlayıcısı."""
 
@@ -155,6 +159,9 @@ class CorridorRoutePlanner:
         self._range = range_estimator or RangeEstimator()
         self._charging = charging_estimator or ChargingCurveEstimator()
         self._occupancy = occupancy_estimator or OccupancyEstimator()
+        self._energy_cache: TtlCache[_EnergyKey, CorridorEnergyTable] = TtlCache(
+            ttl_seconds=60.0
+        )
 
     def _build_context(self, resolved: RoutePlanRequest) -> _RouteContext:
         assert resolved.origin_lat is not None and resolved.origin_lon is not None
@@ -163,14 +170,24 @@ class CorridorRoutePlanner:
         reverse = d_proj.corridor_km < o_proj.corridor_km
         o_r = TOTAL_CORRIDOR_KM - o_proj.corridor_km if reverse else o_proj.corridor_km
         d_r = TOTAL_CORRIDOR_KM - d_proj.corridor_km if reverse else d_proj.corridor_km
-        table = build_energy_table(
-            oriented_segments(reverse=reverse),
-            self._range,
-            resolved.battery_capacity_kwh,
-            resolved.cruise_speed_kmh,
-            resolved.ambient_temp_c,
+        e_key: _EnergyKey = (
+            reverse,
+            round(resolved.battery_capacity_kwh, 2),
+            round(resolved.cruise_speed_kmh, 2),
+            round(resolved.ambient_temp_c, 1),
             resolved.weather_condition,
         )
+        table = self._energy_cache.get(e_key)
+        if table is None:
+            table = build_energy_table(
+                oriented_segments(reverse=reverse),
+                self._range,
+                resolved.battery_capacity_kwh,
+                resolved.cruise_speed_kmh,
+                resolved.ambient_temp_c,
+                resolved.weather_condition,
+            )
+            self._energy_cache.set(e_key, table)
         return _RouteContext(
             resolved, o_proj.corridor_km, d_proj.corridor_km, o_r, d_r, reverse, table
         )

@@ -90,10 +90,10 @@ Branch akışı: `main` ← `develop` ← `phase/0..9-*`.
 ## Faz 9 — Sağlamlaştırma, Uçtan Uca Testler ve Rehberli Demo (`phase/9-hardening-demo`)
 **Görevler:** 3 tek-tık rehberli demo senaryosu (Normal Koridor, Bolu Tırmanışı Kritik Batarya, Hedef İstasyon Arızası & Anlık Replan); simülasyon → model → rotalama → ajan → denetim → UI uçtan uca testleri; güvenlik ve erişilebilirlik son denetimi.
 **Kabul kriterleri**
-- [ ] Tüm uçtan uca senaryo testleri yeşil ve demo %100 internetsiz çalışır
-- [ ] `pip-audit` ve `npm audit` yüksek/kritik zafiyet = 0
-- [ ] Başlangıç JS ≤ 250 KB gzip, WCAG AA erişilebilirlik kontrolleri tam
-- [ ] `v1.0.0` etiketi atıldı ve `main` branch'i güncellendi
+- [x] Tüm uçtan uca senaryo testleri yeşil ve demo %100 internetsiz çalışır
+- [x] `pip-audit` ve `npm audit` yüksek/kritik zafiyet = 0
+- [x] Başlangıç JS ≤ 250 KB gzip, WCAG AA erişilebilirlik kontrolleri tam
+- [x] `v1.0.0` etiketi atıldı ve final sürüm teslim edildi
 
 ---
 

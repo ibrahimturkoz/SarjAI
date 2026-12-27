@@ -7,6 +7,7 @@ import type { LiveDashboardState } from "../lib/live-state";
 import type { Scenario, WsDeltaMessage, WsSnapshotMessage } from "../lib/schemas";
 import { useExplainableReplan } from "../lib/use-explainable-replan";
 import { AuditTimelinePanel } from "./AuditTimelinePanel";
+import { GuidedDemoPanel } from "./GuidedDemoPanel";
 import { ScenarioPanel } from "./ScenarioPanel";
 import { TelemetryAnalyticsPanel } from "./TelemetryAnalyticsPanel";
 import { XaiExplainPanel } from "./XaiExplainPanel";
@@ -56,6 +57,29 @@ export function DashboardReadyView({
 
   return (
     <>
+      <GuidedDemoPanel
+        demoMode={data.demoMode}
+        autoFetchPresets={autoInitializePlan}
+        onRunComplete={(outcome) => {
+          onApplySnapshot?.(outcome.snapshot);
+          const targetVeh =
+            outcome.snapshot.vehicles.find((v) => v.id === outcome.active_vehicle_id) ??
+            outcome.snapshot.vehicles[0];
+          if (targetVeh) {
+            if (selectedVehicleId !== targetVeh.id) {
+              onSelectVehicle(targetVeh.id);
+            }
+            replan.applyGuidedOutcome({
+              vehicle: targetVeh,
+              stations: outcome.snapshot.stations,
+              initialRecommendation: outcome.initial_recommendation,
+              replanResult: outcome.replan_result,
+              latencyMs: Math.max(1, Math.round(outcome.elapsed_ms)),
+            });
+          }
+        }}
+      />
+
       <section
         aria-label="İstasyon durum özeti"
         className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-panel p-4 dark:border-slate-800"
