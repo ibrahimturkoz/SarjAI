@@ -210,6 +210,7 @@ export function App({
               setSelectedVehicleId((prev) => (prev === id ? null : id))
             }
             onTriggerScenario={handleTrigger}
+            autoInitializePlan={shouldConnect}
           />
         )}
       </main>

@@ -2,12 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { clusterStations, type StationCluster } from "../lib/clustering";
-import type { OperationalStatus, Station, Vehicle } from "../lib/schemas";
+import type { OperationalStatus, RouteWaypoint, Station, Vehicle } from "../lib/schemas";
 
 export interface LiveMapProps {
   stations: Station[];
   vehicles: Vehicle[];
   selectedVehicleId: string | null;
+  previousWaypoints?: RouteWaypoint[];
+  activeWaypoints?: RouteWaypoint[];
+  recommendedStationId?: string | null;
+  previousStationId?: string | null;
 }
 
 const OFFLINE_FALLBACK_TILE =
@@ -59,6 +63,12 @@ function buildVehicleHtml(vehicle: Vehicle, isSelected: boolean): string {
   return `<span style="display:inline-flex;align-items:center;padding:4px 9px;border-radius:8px;background:${bg};color:#fff;font-size:11px;font-weight:700;white-space:nowrap;border:${ring};box-shadow:0 2px 6px rgba(0,0,0,0.4)">${escapeHtml(label)}</span>`;
 }
 
+function buildStopHighlightHtml(label: string, isPrevious: boolean): string {
+  const bg = isPrevious ? "#b45309" : "#065f46";
+  const border = isPrevious ? "2px dashed #fde68a" : "2.5px solid #a7f3d0";
+  return `<span style="display:inline-flex;align-items:center;padding:4px 10px;border-radius:9999px;background:${bg};color:#fff;font-size:11px;font-weight:800;white-space:nowrap;border:${border};box-shadow:0 2px 8px rgba(0,0,0,0.45)">${escapeHtml(label)}</span>`;
+}
+
 function renderClusterMarkers(
   stations: Station[],
   zoom: number,
@@ -104,10 +114,65 @@ function renderVehicleMarkers(
   }
 }
 
+function renderRouteOverlays(
+  previousWaypoints: RouteWaypoint[],
+  activeWaypoints: RouteWaypoint[],
+  stations: Station[],
+  recommendedStationId: string | null,
+  previousStationId: string | null,
+  group: L.LayerGroup,
+): void {
+  if (previousWaypoints.length >= 2) {
+    const pts: [number, number][] = previousWaypoints.map((w) => [w.lat, w.lon]);
+    L.polyline(pts, {
+      color: "#d97706",
+      weight: 4,
+      dashArray: "8 8",
+      opacity: 0.9,
+    })
+      .bindPopup("⚠ Eski Rota (Anomali / Yeniden Planlama Öncesi)")
+      .addTo(group);
+  }
+  if (activeWaypoints.length >= 2) {
+    const pts: [number, number][] = activeWaypoints.map((w) => [w.lat, w.lon]);
+    L.polyline(pts, { color: "#059669", weight: 5, opacity: 0.95 })
+      .bindPopup("✓ Yeni Önerilen Rota")
+      .addTo(group);
+  }
+  if (previousStationId && previousStationId !== recommendedStationId) {
+    const prevSt = stations.find((s) => s.id === previousStationId);
+    if (prevSt) {
+      L.marker([prevSt.lat, prevSt.lon], {
+        icon: L.divIcon({
+          className: "",
+          html: buildStopHighlightHtml(`⚠ Eski Durak: ${prevSt.name}`, true),
+        }),
+        zIndexOffset: 950,
+      }).addTo(group);
+    }
+  }
+  if (recommendedStationId) {
+    const recSt = stations.find((s) => s.id === recommendedStationId);
+    if (recSt) {
+      L.marker([recSt.lat, recSt.lon], {
+        icon: L.divIcon({
+          className: "",
+          html: buildStopHighlightHtml(`★ Önerilen Durak: ${recSt.name}`, false),
+        }),
+        zIndexOffset: 1000,
+      }).addTo(group);
+    }
+  }
+}
+
 export default function LiveMap({
   stations,
   vehicles,
   selectedVehicleId,
+  previousWaypoints = [],
+  activeWaypoints = [],
+  recommendedStationId = null,
+  previousStationId = null,
 }: LiveMapProps): JSX.Element {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -121,9 +186,12 @@ export default function LiveMap({
       attribution: "&copy; OpenStreetMap",
       errorTileUrl: OFFLINE_FALLBACK_TILE,
     }).addTo(map);
-    L.polyline(CORRIDOR_LINE, { color: "#0284c7", weight: 3, dashArray: "6 6" }).addTo(
-      map,
-    );
+    L.polyline(CORRIDOR_LINE, {
+      color: "#0284c7",
+      weight: 2.5,
+      dashArray: "4 6",
+      opacity: 0.55,
+    }).addTo(map);
     layerRef.current = L.layerGroup().addTo(map);
     map.on("zoomend", () => setZoom(map.getZoom()));
     mapRef.current = map;
@@ -137,9 +205,26 @@ export default function LiveMap({
   useEffect(() => {
     if (!layerRef.current || !mapRef.current) return;
     layerRef.current.clearLayers();
+    renderRouteOverlays(
+      previousWaypoints,
+      activeWaypoints,
+      stations,
+      recommendedStationId,
+      previousStationId,
+      layerRef.current,
+    );
     renderClusterMarkers(stations, zoom, mapRef.current, layerRef.current);
     renderVehicleMarkers(vehicles, selectedVehicleId, layerRef.current);
-  }, [stations, vehicles, selectedVehicleId, zoom]);
+  }, [
+    stations,
+    vehicles,
+    selectedVehicleId,
+    zoom,
+    previousWaypoints,
+    activeWaypoints,
+    recommendedStationId,
+    previousStationId,
+  ]);
 
   useEffect(() => {
     if (!selectedVehicleId || !mapRef.current) return;

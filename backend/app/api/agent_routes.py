@@ -1,4 +1,4 @@
-"""Faz 5 AI karar ajanı çoklu istasyon öneri HTTP API uç noktası."""
+"""Faz 5/6 AI karar ajanı öneri ve açıklanabilir yeniden planlama HTTP API uç noktaları."""
 
 from fastapi import APIRouter, HTTPException, Request, status
 
@@ -6,6 +6,7 @@ from app.agent import ChargingDecisionAgent, InsufficientCandidatesError
 from app.api.hub import LiveSimulationHub
 from app.core.rate_limit import SlidingWindowRateLimiter
 from app.schemas.agent import AgentRecommendRequest, AgentRecommendResponse
+from app.schemas.replan import AgentReplanRequest, AgentReplanResponse
 from app.schemas.vehicle import Vehicle
 
 agent_router = APIRouter(prefix="/api/agent", tags=["agent"])
@@ -21,12 +22,7 @@ def _find_vehicle(vehicles: list[Vehicle], vehicle_id: str) -> Vehicle:
     )
 
 
-@agent_router.post("/recommend", response_model=AgentRecommendResponse)
-async def recommend_charging_station(
-    payload: AgentRecommendRequest,
-    request: Request,
-) -> AgentRecommendResponse:
-    """Hız sınırlamalı, çok kriterli puanlama ve güvenli LLM/fallback şarj önerisi üretir."""
+def _enforce_agent_rate_limit(request: Request) -> None:
     limiter: SlidingWindowRateLimiter = request.app.state.rate_limiter
     client_ip = request.client.host if request.client else "unknown"
     if not limiter.allow(f"agent:{client_ip}"):
@@ -35,11 +31,36 @@ async def recommend_charging_station(
             detail="Dakika başına ajan öneri sınırına ulaşıldı.",
         )
 
+
+@agent_router.post("/recommend", response_model=AgentRecommendResponse)
+async def recommend_charging_station(
+    payload: AgentRecommendRequest,
+    request: Request,
+) -> AgentRecommendResponse:
+    """Hız sınırlamalı, çok kriterli puanlama ve güvenli LLM/fallback şarj önerisi üretir."""
+    _enforce_agent_rate_limit(request)
     hub: LiveSimulationHub = request.app.state.hub
     agent: ChargingDecisionAgent = request.app.state.decision_agent
     snapshot = hub.snapshot_message()
     vehicle = _find_vehicle(snapshot.vehicles, payload.vehicle_id)
     try:
         return await agent.recommend(payload, vehicle=vehicle, stations=snapshot.stations)
+    except InsufficientCandidatesError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@agent_router.post("/replan", response_model=AgentReplanResponse)
+async def replan_charging_route(
+    payload: AgentReplanRequest,
+    request: Request,
+) -> AgentReplanResponse:
+    """Anomali veya strateji değişiminde eski-yeni karşılaştırmalı yeniden planlama üretir."""
+    _enforce_agent_rate_limit(request)
+    hub: LiveSimulationHub = request.app.state.hub
+    agent: ChargingDecisionAgent = request.app.state.decision_agent
+    snapshot = hub.snapshot_message()
+    vehicle = _find_vehicle(snapshot.vehicles, payload.vehicle_id)
+    try:
+        return await agent.replan(payload, vehicle=vehicle, stations=snapshot.stations)
     except InsufficientCandidatesError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc

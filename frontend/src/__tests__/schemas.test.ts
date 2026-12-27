@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { AgentRecommendResponseSchema } from "../lib/agent-schemas";
+import {
+  AgentRecommendResponseSchema,
+  AgentReplanResponseSchema,
+} from "../lib/agent-schemas";
 import {
   RecommendationSchema,
   RoutePlanResponseSchema,
@@ -158,5 +161,92 @@ describe("Frontend Zod şema doğrulamaları", () => {
       route_plan: null,
     });
     expect(parsed.success).toBe(true);
+  });
+
+  it("Faz 6 AgentReplanResponse şemasını, tetikleyiciyi ve karşılaştırmayı doğrular", () => {
+    const candidates = [1, 2, 3].map((idx) => ({
+      station_id: `st-${idx}`,
+      station_name: `İstasyon #${idx}`,
+      corridor_km: idx * 30,
+      detour_km: 1.5,
+      arrival_soc_pct: 36 - idx * 3,
+      target_exit_soc_pct: 80,
+      connector_max_power_kw: 180,
+      travel_minutes: 10 * idx,
+      wait_minutes: 1,
+      charge_minutes: 20,
+      total_minutes: 10 * idx + 21,
+      energy_added_kwh: 39,
+      estimated_cost_tl: 315 + idx * 10,
+      predicted_occupancy: 0.4,
+      safety_score: 85 - idx,
+      composite_score: 90 - idx * 2,
+    }));
+    const valid = AgentReplanResponseSchema.safeParse({
+      replan_performed: true,
+      trigger: {
+        needs_replan: true,
+        primary_reason: "station_fault",
+        triggered_reasons: ["station_fault", "critical_battery"],
+        previous_station_id: "st-9",
+        previous_station_status: "faulted",
+        battery_drop_pct: 9.5,
+        eta_delay_minutes: 0,
+        explanation: "Önceki durak arızalandı ve batarya kritik seviyeye indi.",
+      },
+      comparison: {
+        previous_station_id: "st-9",
+        previous_station_name: "Eski İstasyon #9",
+        new_station_id: "st-1",
+        new_station_name: "İstasyon #1",
+        station_changed: true,
+        previous_strategy: "fastest",
+        new_strategy: "safe",
+        previous_total_minutes: 34,
+        new_total_minutes: 31,
+        time_delta_minutes: -3,
+        previous_cost_tl: 340,
+        new_cost_tl: 325,
+        cost_delta_tl: -15,
+        previous_arrival_soc_pct: 22,
+        new_arrival_soc_pct: 33,
+        safety_delta_pts: 8,
+        summary: "Arızalanan Eski İstasyon #9 yerine İstasyon #1 seçildi.",
+      },
+      previous_waypoints: [],
+      strategy: "safe",
+      event_type: "station_fault",
+      recommendation: {
+        id: "replan-veh-1",
+        vehicle_id: "veh-1",
+        recommended_station_id: "st-1",
+        summary: "Güvenli yeni istasyon seçildi.",
+        rationale: ["Eski durak arızalı", "Yeni durak %5 tampon üzerinde"],
+        alternatives: candidates.map((c) => ({
+          station_id: c.station_id,
+          station_name: c.station_name,
+          travel_minutes: c.travel_minutes,
+          wait_minutes: c.wait_minutes,
+          charge_minutes: c.charge_minutes,
+          total_minutes: c.total_minutes,
+          predicted_occupancy: c.predicted_occupancy,
+        })),
+        confidence: 0.91,
+        is_fallback: true,
+        created_at: "2026-12-27T02:10:00Z",
+      },
+      scored_candidates: candidates,
+      reasoning_steps: [
+        { step_index: 1, stage: "replan_trigger", title: "Tetikleyici", detail: "Arıza" },
+        { step_index: 2, stage: "telemetry", title: "Telemetri", detail: "SoC %15" },
+        { step_index: 3, stage: "scoring", title: "Puanlama", detail: "3 aday" },
+        { step_index: 4, stage: "plan_diff", title: "Fark", detail: "-3 dk" },
+      ],
+      tool_calls: [],
+      context_tokens_used: 0,
+      prompt_injection_blocked: false,
+      route_plan: null,
+    });
+    expect(valid.success).toBe(true);
   });
 });

@@ -69,9 +69,9 @@ Branch akışı: `main` ← `develop` ← `phase/0..9-*`.
 ## Faz 6 — Açıklanabilirlik (XAI) ve Canlı Yeniden Planlama UI (`phase/6-explain-replan`)
 **Görevler:** Dashboard üzerinde strateji seçici (`En Hızlı` / `En Ekonomik` / `En Güvenli`); kademeli açılan XAI "Düşünme Adımları" ve alternatif karşılaştırma tablosu; Leaflet haritasında eski rota vs yeni rota çizimi; anomali anında otomatik yeniden planlama.
 **Kabul kriterleri**
-- [ ] Anomali (kritik batarya / hedef istasyon arızası) → yeni öneri ve harita rotası ≤ 5 sn
-- [ ] XAI paneli kademeli açılır (özet karar → puan tablosu → düşünme adımları), klavye erişimlidir
-- [ ] Haritada eski ve yeni rota görsel + metinsel olarak ayırt edilir
+- [x] Anomali (kritik batarya / hedef istasyon arızası) → yeni öneri ve harita rotası ≤ 5 sn
+- [x] XAI paneli kademeli açılır (özet karar → puan tablosu → düşünme adımları), klavye erişimlidir
+- [x] Haritada eski ve yeni rota görsel + metinsel olarak ayırt edilir
 
 ## Faz 7 — Etkileşimli Telemetri Grafikleri ve Simülasyon Kontrolü (`phase/7-telemetry-analytics`)
 **Görevler:** Saf erişilebilir SVG ile **CC-CV Şarj Eğrisi (`%SoC vs kW & dk`)** ve **Koridor Batarya SoC / Eğim Profili** grafikleri; canlı simülasyon kontrol çubuğu (`Duraklat/Devam`, `1x / 2x / 5x Hız`, `Tek Adım`, `Seed Sıfırla`).

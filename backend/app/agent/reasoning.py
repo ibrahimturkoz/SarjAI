@@ -2,6 +2,7 @@
 
 from app.schemas.agent import AgentEventType, ReasoningStage, ReasoningStep, ScoredStation
 from app.schemas.recommendation import StationCandidate
+from app.schemas.replan import ReplanComparison, ReplanTrigger
 from app.schemas.routing import RoutingStrategy
 from app.schemas.vehicle import Vehicle
 
@@ -151,3 +152,38 @@ def build_reasoning_steps(
         ]
     )
     return steps
+
+
+def build_replan_reasoning_steps(
+    vehicle: Vehicle,
+    strategy: RoutingStrategy,
+    event_type: AgentEventType,
+    total_stations: int,
+    evaluated_count: int,
+    scored: list[ScoredStation],
+    trigger: ReplanTrigger,
+    comparison: ReplanComparison | None,
+    is_fallback: bool,
+    tool_count: int,
+) -> list[ReasoningStep]:
+    """Yeniden planlama tetikleyicisi ve eski-yeni karşılaştırmalı XAI adımlarını üretir."""
+    base_steps = build_reasoning_steps(
+        vehicle=vehicle,
+        strategy=strategy,
+        event_type=event_type,
+        total_stations=total_stations,
+        evaluated_count=evaluated_count,
+        scored=scored,
+        is_fallback=is_fallback,
+        tool_count=tool_count,
+    )
+    ordered: list[tuple[ReasoningStage, str, str]] = [
+        ("replan_trigger", "Yeniden Planlama Tetikleyici Analizi", trigger.explanation),
+    ]
+    for item in base_steps[:-1]:
+        ordered.append((item.stage, item.title, item.detail))
+    if comparison is not None:
+        ordered.append(("plan_diff", "Eski Plan vs Yeni Plan Karşılaştırması", comparison.summary))
+    last = base_steps[-1]
+    ordered.append((last.stage, last.title, last.detail))
+    return [_step(idx, stg, ttl, dtl) for idx, (stg, ttl, dtl) in enumerate(ordered, start=1)]
