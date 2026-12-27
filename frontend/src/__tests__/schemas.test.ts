@@ -4,6 +4,10 @@ import {
   AgentReplanResponseSchema,
 } from "../lib/agent-schemas";
 import {
+  SimulationControlRequestSchema,
+  SimulationControlStateSchema,
+} from "../lib/telemetry-schemas";
+import {
   RecommendationSchema,
   RoutePlanResponseSchema,
   StationSchema,
@@ -248,5 +252,26 @@ describe("Frontend Zod şema doğrulamaları", () => {
       route_plan: null,
     });
     expect(valid.success).toBe(true);
+  });
+
+  it("Faz 7 SimulationControlState ve set_speed doğrulamasını denetler", () => {
+    const validState = SimulationControlStateSchema.safeParse({
+      paused: false,
+      speed_multiplier: 2,
+      tick: 12,
+      seed: 42,
+    });
+    expect(validState.success).toBe(true);
+
+    const missingSpeed = SimulationControlRequestSchema.safeParse({
+      action: "set_speed",
+    });
+    expect(missingSpeed.success).toBe(false);
+
+    const validReset = SimulationControlRequestSchema.safeParse({
+      action: "reset",
+      seed: 99,
+    });
+    expect(validReset.success).toBe(true);
   });
 });

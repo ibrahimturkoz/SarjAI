@@ -210,6 +210,8 @@ export function App({
               setSelectedVehicleId((prev) => (prev === id ? null : id))
             }
             onTriggerScenario={handleTrigger}
+            onApplyDelta={(delta) => setData((prev) => applyDelta(prev, delta))}
+            onApplySnapshot={(snap) => setData(applySnapshot(snap))}
             autoInitializePlan={shouldConnect}
           />
         )}

@@ -4,9 +4,10 @@ import { StatusBadge } from "../components/StatusBadge";
 import { VehicleCard } from "../components/VehicleCard";
 import { buildFallbackWaypoints } from "../lib/agent-client";
 import type { LiveDashboardState } from "../lib/live-state";
-import type { Scenario } from "../lib/schemas";
+import type { Scenario, WsDeltaMessage, WsSnapshotMessage } from "../lib/schemas";
 import { useExplainableReplan } from "../lib/use-explainable-replan";
 import { ScenarioPanel } from "./ScenarioPanel";
+import { TelemetryAnalyticsPanel } from "./TelemetryAnalyticsPanel";
 import { XaiExplainPanel } from "./XaiExplainPanel";
 
 const LazyLiveMap = lazy(() => import("../components/LiveMap"));
@@ -16,6 +17,8 @@ export interface DashboardReadyViewProps {
   selectedVehicleId: string | null;
   onSelectVehicle: (vehicleId: string) => void;
   onTriggerScenario: (scenario: Scenario) => Promise<void>;
+  onApplyDelta?: (delta: WsDeltaMessage) => void;
+  onApplySnapshot?: (snapshot: WsSnapshotMessage) => void;
   autoInitializePlan?: boolean;
 }
 
@@ -24,6 +27,8 @@ export function DashboardReadyView({
   selectedVehicleId,
   onSelectVehicle,
   onTriggerScenario,
+  onApplyDelta,
+  onApplySnapshot,
   autoInitializePlan = false,
 }: DashboardReadyViewProps): JSX.Element {
   const availCount = data.stations.filter((s) => s.status === "available").length;
@@ -75,6 +80,19 @@ export function DashboardReadyView({
           </div>
         </div>
       </section>
+
+      <TelemetryAnalyticsPanel
+        tick={data.tick}
+        demoMode={data.demoMode}
+        vehicles={data.vehicles}
+        stations={data.stations}
+        activeVehicleId={replan.activeVehicleId}
+        strategy={replan.strategy}
+        routePlan={activePlan?.routePlan ?? null}
+        autoSyncBackend={autoInitializePlan}
+        onApplyDelta={onApplyDelta}
+        onApplySnapshot={onApplySnapshot}
+      />
 
       {data.vehicles.length > 0 && data.stations.length >= 3 && (
         <XaiExplainPanel

@@ -48,6 +48,15 @@ from app.schemas.routing import (
 )
 from app.schemas.scenario import Scenario
 from app.schemas.station import Connector, Station
+from app.schemas.telemetry import (
+    CorridorElevationPoint,
+    SimulationControlAction,
+    SimulationControlRequest,
+    SimulationControlResponse,
+    SimulationControlState,
+    SimulationSpeed,
+    VehicleTelemetryProfile,
+)
 from app.schemas.vehicle import Vehicle
 from app.schemas.ws import (
     WsClientCommand,
@@ -69,6 +78,7 @@ __all__ = [
     "ChargingStopPlan",
     "Connector",
     "ConnectorType",
+    "CorridorElevationPoint",
     "CorridorSegmentTrace",
     "HealthResponse",
     "LlmJustificationOutput",
@@ -92,10 +102,16 @@ __all__ = [
     "Scenario",
     "ScenarioType",
     "ScoredStation",
+    "SimulationControlAction",
+    "SimulationControlRequest",
+    "SimulationControlResponse",
+    "SimulationControlState",
+    "SimulationSpeed",
     "Station",
     "StationCandidate",
     "ToolCallRecord",
     "Vehicle",
+    "VehicleTelemetryProfile",
     "WaypointKind",
     "WeatherCondition",
     "WsClientCommand",

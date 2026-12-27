@@ -46,6 +46,11 @@ class SimulationEngine:
         """Mevcut simülasyon adım sayısını döndürür."""
         return self._tick
 
+    @property
+    def seed(self) -> int:
+        """Aktif simülasyon tohum (seed) değerini döndürür."""
+        return self._seed
+
     def reset(self, seed: int | None = None) -> SimulationSnapshot:
         """Simülasyonu verilen (veya mevcut) tohumla başlangıç durumuna sıfırlar."""
         if seed is not None:
