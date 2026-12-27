@@ -6,6 +6,7 @@ import { buildFallbackWaypoints } from "../lib/agent-client";
 import type { LiveDashboardState } from "../lib/live-state";
 import type { Scenario, WsDeltaMessage, WsSnapshotMessage } from "../lib/schemas";
 import { useExplainableReplan } from "../lib/use-explainable-replan";
+import { AuditTimelinePanel } from "./AuditTimelinePanel";
 import { ScenarioPanel } from "./ScenarioPanel";
 import { TelemetryAnalyticsPanel } from "./TelemetryAnalyticsPanel";
 import { XaiExplainPanel } from "./XaiExplainPanel";
@@ -148,6 +149,13 @@ export function DashboardReadyView({
           onTrigger={onTriggerScenario}
         />
       )}
+
+      <AuditTimelinePanel
+        vehicles={data.vehicles}
+        activeVehicleId={replan.activeVehicleId}
+        refreshSignal={`${data.tick}:${activePlan?.recommendation.id ?? "none"}`}
+        autoFetch={autoInitializePlan}
+      />
 
       {data.vehicles.length > 0 && (
         <section aria-label="Araç durum kartları" className="space-y-3">

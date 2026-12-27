@@ -11,6 +11,16 @@ from app.schemas.agent import (
     ScoredStation,
     ToolCallRecord,
 )
+from app.schemas.audit import (
+    AuditCandidateBrief,
+    AuditCategory,
+    AuditEventListResponse,
+    AuditEventRecord,
+    AuditExportFormat,
+    AuditSeverity,
+    TripAuditReport,
+    TripAuditSummary,
+)
 from app.schemas.common import (
     ConnectorType,
     HealthResponse,
@@ -72,6 +82,12 @@ __all__ = [
     "AgentReplanRequest",
     "AgentReplanResponse",
     "AllowedToolName",
+    "AuditCandidateBrief",
+    "AuditCategory",
+    "AuditEventListResponse",
+    "AuditEventRecord",
+    "AuditExportFormat",
+    "AuditSeverity",
     "ChargingCurvePoint",
     "ChargingEstimate",
     "ChargingRequest",
@@ -110,6 +126,8 @@ __all__ = [
     "Station",
     "StationCandidate",
     "ToolCallRecord",
+    "TripAuditReport",
+    "TripAuditSummary",
     "Vehicle",
     "VehicleTelemetryProfile",
     "WaypointKind",

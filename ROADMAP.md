@@ -83,9 +83,9 @@ Branch akışı: `main` ← `develop` ← `phase/0..9-*`.
 ## Faz 8 — Karar Denetim Günlüğü (Audit Log) ve Sefer Raporu (`phase/8-audit-replay`)
 **Görevler:** SQLite tabanlı hafif olay ve ajan karar günlüğü (`backend/app/core/audit.py`); geçmiş anomalileri ve karar gerekçelerini listeleyen denetim çekmecesi; tek tıkla indirilebilir Markdown/JSON sefer analiz raporu.
 **Kabul kriterleri**
-- [ ] Senaryo tetiklemeleri ve ajan önerileri zaman damgalı olarak kaydedilir ve sorgulanır
-- [ ] Loglarda hiçbir sır/anahtar veya ham kullanıcı metni yer almaz
-- [ ] Sefer raporu geçerli şemayla dışa aktarılır
+- [x] Senaryo tetiklemeleri ve ajan önerileri zaman damgalı olarak kaydedilir ve sorgulanır
+- [x] Loglarda hiçbir sır/anahtar veya ham kullanıcı metni yer almaz
+- [x] Sefer raporu geçerli şemayla dışa aktarılır
 
 ## Faz 9 — Sağlamlaştırma, Uçtan Uca Testler ve Rehberli Demo (`phase/9-hardening-demo`)
 **Görevler:** 3 tek-tık rehberli demo senaryosu (Normal Koridor, Bolu Tırmanışı Kritik Batarya, Hedef İstasyon Arızası & Anlık Replan); simülasyon → model → rotalama → ajan → denetim → UI uçtan uca testleri; güvenlik ve erişilebilirlik son denetimi.

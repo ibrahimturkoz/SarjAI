@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     allowed_origins: str = "http://localhost:5173"
     sim_seed: int = Field(default=42, ge=0, le=2_147_483_647)
     rate_limit_per_min: int = Field(default=30, ge=1, le=600)
+    audit_db_path: str = Field(default=":memory:", min_length=1, max_length=260)
 
     @field_validator("allowed_origins")
     @classmethod
