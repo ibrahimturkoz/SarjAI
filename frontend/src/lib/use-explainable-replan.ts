@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   detectLiveAnomaly,
+  mapRecommendToPlan,
+  mapReplanToPlan,
   postAgentRecommend,
   postAgentReplan,
   toPreviousPlanSnapshot,
@@ -32,59 +34,13 @@ export interface ExplainableReplanController {
   selectStrategy: (next: RoutingStrategy) => Promise<void>;
   requestManualReplan: () => Promise<void>;
   selectPlanVehicle: (vehicleId: string) => void;
-}
-
-function mapRecommendToPlan(
-  res: AgentRecommendResponse,
-  vehicle: Vehicle,
-  stations: Station[],
-  latencyMs: number,
-): ActiveExplainPlan {
-  const st = stations.find((s) => s.id === res.recommendation.recommended_station_id);
-  return {
-    vehicleId: vehicle.id,
-    strategy: res.strategy,
-    eventType: res.event_type,
-    recommendation: res.recommendation,
-    scoredCandidates: res.scored_candidates,
-    reasoningSteps: res.reasoning_steps,
-    toolCalls: res.tool_calls,
-    routePlan: res.route_plan,
-    trigger: null,
-    comparison: null,
-    previousWaypoints: [],
-    previousStationId: null,
-    baselineVehicleSoc: vehicle.battery_soc,
-    baselineStationQueue: st?.queue_count ?? 0,
-    latencyMs,
-  };
-}
-
-function mapReplanToPlan(
-  res: AgentReplanResponse,
-  vehicle: Vehicle,
-  stations: Station[],
-  prevStationId: string | null,
-  latencyMs: number,
-): ActiveExplainPlan {
-  const st = stations.find((s) => s.id === res.recommendation.recommended_station_id);
-  return {
-    vehicleId: vehicle.id,
-    strategy: res.strategy,
-    eventType: res.event_type,
-    recommendation: res.recommendation,
-    scoredCandidates: res.scored_candidates,
-    reasoningSteps: res.reasoning_steps,
-    toolCalls: res.tool_calls,
-    routePlan: res.route_plan,
-    trigger: res.trigger,
-    comparison: res.comparison,
-    previousWaypoints: res.previous_waypoints,
-    previousStationId: prevStationId,
-    baselineVehicleSoc: vehicle.battery_soc,
-    baselineStationQueue: st?.queue_count ?? 0,
-    latencyMs,
-  };
+  applyGuidedOutcome: (params: {
+    vehicle: Vehicle;
+    stations: Station[];
+    initialRecommendation: AgentRecommendResponse;
+    replanResult: AgentReplanResponse | null;
+    latencyMs: number;
+  }) => void;
 }
 
 export function useExplainableReplan({
@@ -250,6 +206,56 @@ export function useExplainableReplan({
     [autoInitialize, runInitialPlan, strategy],
   );
 
+  const applyGuidedOutcome = useCallback(
+    ({
+      vehicle,
+      stations: nextStations,
+      initialRecommendation,
+      replanResult,
+      latencyMs,
+    }: {
+      vehicle: Vehicle;
+      stations: Station[];
+      initialRecommendation: AgentRecommendResponse;
+      replanResult: AgentReplanResponse | null;
+      latencyMs: number;
+    }): void => {
+      setInternalVehicleId(vehicle.id);
+      setErrorMessage(null);
+      if (replanResult) {
+        const prevStId = initialRecommendation.recommendation.recommended_station_id;
+        const nextPlan = mapReplanToPlan(
+          replanResult,
+          vehicle,
+          nextStations,
+          prevStId,
+          latencyMs,
+        );
+        setStrategy(replanResult.strategy);
+        setActivePlan(nextPlan);
+        setPlanState("ready");
+        setAnomalyAlert(
+          `Rehberli Demo: ${replanResult.trigger.explanation} (${Math.round(latencyMs)} ms)`,
+        );
+        const anomaly = detectLiveAnomaly(nextPlan, vehicle, nextStations);
+        handledSignatureRef.current = anomaly?.signature ?? "";
+      } else {
+        const nextPlan = mapRecommendToPlan(
+          initialRecommendation,
+          vehicle,
+          nextStations,
+          latencyMs,
+        );
+        setStrategy(initialRecommendation.strategy);
+        setActivePlan(nextPlan);
+        setPlanState("ready");
+        setAnomalyAlert(null);
+        handledSignatureRef.current = "";
+      }
+    },
+    [],
+  );
+
   return {
     activeVehicleId,
     strategy,
@@ -260,5 +266,6 @@ export function useExplainableReplan({
     selectStrategy,
     requestManualReplan,
     selectPlanVehicle,
+    applyGuidedOutcome,
   };
 }

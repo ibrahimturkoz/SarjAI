@@ -42,6 +42,59 @@ export interface ActiveExplainPlan {
   latencyMs: number;
 }
 
+export function mapRecommendToPlan(
+  res: AgentRecommendResponse,
+  vehicle: Vehicle,
+  stations: Station[],
+  latencyMs: number,
+): ActiveExplainPlan {
+  const st = stations.find((s) => s.id === res.recommendation.recommended_station_id);
+  return {
+    vehicleId: vehicle.id,
+    strategy: res.strategy,
+    eventType: res.event_type,
+    recommendation: res.recommendation,
+    scoredCandidates: res.scored_candidates,
+    reasoningSteps: res.reasoning_steps,
+    toolCalls: res.tool_calls,
+    routePlan: res.route_plan,
+    trigger: null,
+    comparison: null,
+    previousWaypoints: [],
+    previousStationId: null,
+    baselineVehicleSoc: vehicle.battery_soc,
+    baselineStationQueue: st?.queue_count ?? 0,
+    latencyMs,
+  };
+}
+
+export function mapReplanToPlan(
+  res: AgentReplanResponse,
+  vehicle: Vehicle,
+  stations: Station[],
+  prevStationId: string | null,
+  latencyMs: number,
+): ActiveExplainPlan {
+  const st = stations.find((s) => s.id === res.recommendation.recommended_station_id);
+  return {
+    vehicleId: vehicle.id,
+    strategy: res.strategy,
+    eventType: res.event_type,
+    recommendation: res.recommendation,
+    scoredCandidates: res.scored_candidates,
+    reasoningSteps: res.reasoning_steps,
+    toolCalls: res.tool_calls,
+    routePlan: res.route_plan,
+    trigger: res.trigger,
+    comparison: res.comparison,
+    previousWaypoints: res.previous_waypoints,
+    previousStationId: prevStationId,
+    baselineVehicleSoc: vehicle.battery_soc,
+    baselineStationQueue: st?.queue_count ?? 0,
+    latencyMs,
+  };
+}
+
 export async function postAgentRecommend(
   input: AgentRecommendRequest,
 ): Promise<AgentRecommendResponse> {

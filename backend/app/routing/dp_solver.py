@@ -14,7 +14,7 @@ from app.routing.scoring import (
     interp_cc_cv_prefix,
     score_final_edge,
 )
-from app.schemas.models import OccupancyEstimate, OccupancyRequest
+from app.schemas.models import OccupancyEstimate
 from app.schemas.routing import RoutePlanRequest
 
 DP_SAFE_SOC_PCT = 5.15
@@ -78,15 +78,15 @@ def prepare_candidate_stops(
     for pst in projected:
         cum_e, cum_min = table.slice_metrics(origin_r_km, pst.route_km)
         eta_bucket = min(360.0, max(0.0, round(cum_min / 5.0) * 5.0))
-        occ = occ_estimator.predict(
-            OccupancyRequest(
-                station_id=pst.station.id, hour_of_day=req.hour_of_day,
-                is_weekend=req.is_weekend, eta_minutes=eta_bucket,
-                total_connectors=pst.total_connectors,
-                occupied_connectors=pst.occupied_connectors,
-                faulted_connectors=pst.faulted_connectors,
-                current_queue=pst.station.queue_count,
-            )
+        occ = occ_estimator.predict_from_fields(
+            station_id=pst.station.id,
+            hour_of_day=req.hour_of_day,
+            is_weekend=req.is_weekend,
+            eta_minutes=eta_bucket,
+            total_connectors=pst.total_connectors,
+            occupied_connectors=pst.occupied_connectors,
+            faulted_connectors=pst.faulted_connectors,
+            current_queue=pst.station.queue_count,
         )
         items.append(_build_prepared_stop(pst, occ, cum_e, cum_min, table, req, derating))
     return items

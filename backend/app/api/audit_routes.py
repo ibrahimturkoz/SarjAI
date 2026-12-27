@@ -1,5 +1,6 @@
 """Faz 8 karar denetim günlüğü sorgulama (/api/audit/events) ve rapor dışa aktarma uçları."""
 
+import sqlite3
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Request, status
@@ -40,11 +41,14 @@ async def get_audit_events(
     """Kaydedilen anomali ve ajan kararlarını zaman damgalı olarak sorgular."""
     store: AuditLogStore = request.app.state.audit_store
     hub: LiveSimulationHub = request.app.state.hub
-    events, total = store.list_events(
-        vehicle_id=vehicle_id,
-        category=category,
-        limit=limit,
-    )
+    try:
+        events, total = store.list_events(
+            vehicle_id=vehicle_id,
+            category=category,
+            limit=limit,
+        )
+    except sqlite3.Error:
+        events, total = [], 0
     return AuditEventListResponse(
         total=total,
         seed=hub.seed,
@@ -64,7 +68,10 @@ async def export_trip_audit_report(
     _enforce_audit_export_limit(request)
     store: AuditLogStore = request.app.state.audit_store
     hub: LiveSimulationHub = request.app.state.hub
-    events, _ = store.list_events(vehicle_id=vehicle_id, limit=limit)
+    try:
+        events, _ = store.list_events(vehicle_id=vehicle_id, limit=limit)
+    except sqlite3.Error:
+        events = []
     report = build_trip_audit_report(
         events=events,
         seed=hub.seed,

@@ -13,12 +13,19 @@ from app.simulator.engine import SimulationEngine
 class LiveSimulationHub:
     """Simülatör durumunu, hız/duraklatma kontrolünü ve WS yayınını yönetir."""
 
+    MAX_WS_CLIENTS: int = 32
+
     def __init__(self, settings: Settings) -> None:
         self._demo_mode = settings.demo_mode
         self._engine = SimulationEngine(seed=settings.sim_seed)
         self._clients: set[WebSocket] = set()
         self._paused: bool = False
         self._speed_multiplier: SimulationSpeed = 1
+
+    @property
+    def client_count(self) -> int:
+        """Aktif bağlı WebSocket istemci sayısını döndürür."""
+        return len(self._clients)
 
     @property
     def tick(self) -> int:

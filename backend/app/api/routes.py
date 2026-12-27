@@ -1,5 +1,7 @@
 """HTTP API uç noktaları: sağlık, anlık durum ve DEMO_MODE senaryo tetikleme."""
 
+import sqlite3
+
 from fastapi import APIRouter, HTTPException, Request, status
 
 from app.api.hub import LiveSimulationHub
@@ -19,7 +21,7 @@ async def get_health(request: Request) -> HealthResponse:
     settings: Settings = request.app.state.settings
     return HealthResponse(
         status="ok",
-        phase="8-audit-replay",
+        phase="9-hardening-demo",
         demo_mode=settings.demo_mode,
     )
 
@@ -62,6 +64,9 @@ async def trigger_scenario_endpoint(
         ) from exc
 
     store: AuditLogStore = request.app.state.audit_store
-    store.record_scenario(scenario=scenario, tick=hub.tick, seed=hub.seed)
+    try:
+        store.record_scenario(scenario=scenario, tick=hub.tick, seed=hub.seed)
+    except sqlite3.Error:
+        delta = delta
     await hub.broadcast_delta(delta)
     return delta

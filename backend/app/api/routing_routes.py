@@ -3,6 +3,7 @@
 from fastapi import APIRouter, HTTPException, Request, status
 
 from app.api.hub import LiveSimulationHub
+from app.core.rate_limit import SlidingWindowRateLimiter
 from app.routing import CorridorRoutePlanner
 from app.schemas.routing import RoutePlanRequest, RoutePlanResponse
 from app.schemas.vehicle import Vehicle
@@ -26,6 +27,13 @@ async def plan_corridor_route(
     request: Request,
 ) -> RoutePlanResponse:
     """Seçilen stratejiye (fastest/economical/safe) göre koridor şarj ve rota planı üretir."""
+    limiter: SlidingWindowRateLimiter = request.app.state.rate_limiter
+    client_ip = request.client.host if request.client else "unknown"
+    if not limiter.allow(f"routing:{client_ip}"):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Dakika başına rota planlama sınırına ulaşıldı.",
+        )
     hub: LiveSimulationHub = request.app.state.hub
     planner: CorridorRoutePlanner = request.app.state.route_planner
     snapshot = hub.snapshot_message()

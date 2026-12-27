@@ -166,13 +166,19 @@ export function App({
 
   return (
     <div className="min-h-screen bg-surface text-ink">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-sky-700 focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-white"
+      >
+        Ana içeriğe atla
+      </a>
       <TopBar
         tick={data.tick}
         connState={connState}
         darkMode={darkMode}
         onToggleTheme={() => setDarkMode((prev) => !prev)}
       />
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6">
+      <main id="main-content" className="mx-auto max-w-6xl space-y-6 px-4 py-6">
         {viewState === "loading" && (
           <section
             aria-live="polite"

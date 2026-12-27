@@ -64,6 +64,9 @@ async def live_simulation_ws(websocket: WebSocket) -> None:
         return
 
     hub: LiveSimulationHub = websocket.app.state.hub
+    if hub.client_count >= hub.MAX_WS_CLIENTS:
+        await websocket.close(code=status.WS_1013_TRY_AGAIN_LATER)
+        return
     await websocket.accept()
     hub.connect(websocket)
     try:

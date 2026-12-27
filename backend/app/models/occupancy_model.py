@@ -111,6 +111,45 @@ class OccupancyEstimator:
             ttl_seconds=ttl_seconds
         )
 
+    def predict_from_fields(
+        self,
+        *,
+        station_id: str,
+        hour_of_day: int,
+        is_weekend: bool,
+        eta_minutes: float,
+        total_connectors: int,
+        occupied_connectors: int,
+        faulted_connectors: int,
+        current_queue: int,
+    ) -> OccupancyEstimate:
+        """Pydantic model tahsisi olmadan sıcak döngüler (DP) için önbellekli tahmin döner."""
+        key: OccupancyCacheKey = (
+            station_id,
+            hour_of_day,
+            is_weekend,
+            round(eta_minutes, 1),
+            total_connectors,
+            occupied_connectors,
+            faulted_connectors,
+            current_queue,
+        )
+        cached = self._cache.get(key)
+        if cached is not None:
+            return cached
+        return self.predict(
+            OccupancyRequest(
+                station_id=station_id,
+                hour_of_day=hour_of_day,
+                is_weekend=is_weekend,
+                eta_minutes=eta_minutes,
+                total_connectors=total_connectors,
+                occupied_connectors=occupied_connectors,
+                faulted_connectors=faulted_connectors,
+                current_queue=current_queue,
+            )
+        )
+
     def predict(self, req: OccupancyRequest) -> OccupancyEstimate:
         """Anlık telemetri ile saatlik baz profili ETA üzerinden regresyonla birleştirir."""
         key: OccupancyCacheKey = (

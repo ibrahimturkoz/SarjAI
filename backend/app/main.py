@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.agent import ChargingDecisionAgent
 from app.api.agent_routes import agent_router
 from app.api.audit_routes import audit_router
+from app.api.demo_routes import demo_router
 from app.api.hub import LiveSimulationHub
 from app.api.models_routes import models_router
 from app.api.routes import api_router
@@ -53,7 +54,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     resolved = settings or Settings()
     application = FastAPI(
         title="ŞarjAI API",
-        version="0.9.0",
+        version="1.0.0",
         docs_url="/api/docs" if resolved.demo_mode else None,
         redoc_url=None,
     )
@@ -73,6 +74,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         agent_router,
         telemetry_router,
         audit_router,
+        demo_router,
         ws_router,
     ):
         application.include_router(router)

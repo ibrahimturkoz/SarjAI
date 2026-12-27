@@ -1,8 +1,9 @@
 """Faz 7 simülasyon akış kontrolü ve CC-CV / koridor telemetri profili API uçları."""
 
+import sqlite3
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, Request, status
+from fastapi import APIRouter, HTTPException, Path, Query, Request, status
 
 from app.api.hub import LiveSimulationHub
 from app.core.audit import AuditLogStore
@@ -34,6 +35,7 @@ telemetry_router = APIRouter(prefix="/api", tags=["telemetry"])
 ELEVATION_START_M = 35.0
 ELEVATION_GAIN_SCALE = 3.2
 TAPER_KNEE_SOC = 80.0
+_SAFE_VEHICLE_ID = r"^[A-Za-z0-9_-]{1,64}$"
 
 
 def _guard_demo_and_rate_limit(request: Request) -> None:
@@ -180,7 +182,7 @@ def _build_corridor_elevation_points(
     return points
 
 
-def _assemble_telemetry_profile(
+def build_vehicle_telemetry_profile(
     vehicle: Vehicle,
     strategy: RoutingStrategy,
     target_soc: float,
@@ -252,7 +254,10 @@ async def update_simulation_control(
 
     snapshot = hub.reset_and_snapshot(seed=payload.seed)
     store: AuditLogStore = request.app.state.audit_store
-    store.record_simulation_reset(tick=hub.tick, seed=hub.seed)
+    try:
+        store.record_simulation_reset(tick=hub.tick, seed=hub.seed)
+    except sqlite3.Error:
+        snapshot = snapshot
     await hub.broadcast_snapshot(snapshot)
     return SimulationControlResponse(control=hub.control_state(), snapshot=snapshot)
 
@@ -262,7 +267,7 @@ async def update_simulation_control(
     response_model=VehicleTelemetryProfile,
 )
 async def get_vehicle_telemetry_profile(
-    vehicle_id: str,
+    vehicle_id: Annotated[str, Path(pattern=_SAFE_VEHICLE_ID)],
     request: Request,
     strategy: RoutingStrategy = "fastest",
     target_soc: Annotated[float, Query(ge=85.0, le=100.0)] = 95.0,
@@ -279,7 +284,7 @@ async def get_vehicle_telemetry_profile(
         stations=snapshot.stations,
         vehicle=vehicle,
     )
-    return _assemble_telemetry_profile(
+    return build_vehicle_telemetry_profile(
         vehicle=vehicle,
         strategy=strategy,
         target_soc=target_soc,

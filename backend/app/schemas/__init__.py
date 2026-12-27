@@ -27,6 +27,13 @@ from app.schemas.common import (
     OperationalStatus,
     ScenarioType,
 )
+from app.schemas.demo import (
+    GuidedDemoPresetId,
+    GuidedDemoPresetInfo,
+    GuidedDemoRunRequest,
+    GuidedDemoRunResponse,
+    GuidedDemoStepTrace,
+)
 from app.schemas.models import (
     ChargingCurvePoint,
     ChargingEstimate,
@@ -96,6 +103,11 @@ __all__ = [
     "ConnectorType",
     "CorridorElevationPoint",
     "CorridorSegmentTrace",
+    "GuidedDemoPresetId",
+    "GuidedDemoPresetInfo",
+    "GuidedDemoRunRequest",
+    "GuidedDemoRunResponse",
+    "GuidedDemoStepTrace",
     "HealthResponse",
     "LlmJustificationOutput",
     "LoadLabel",
