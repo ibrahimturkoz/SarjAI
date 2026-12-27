@@ -1,0 +1,161 @@
+import {
+  AgentRecommendRequestSchema,
+  AgentRecommendResponseSchema,
+  AgentReplanRequestSchema,
+  AgentReplanResponseSchema,
+  type AgentEventType,
+  type AgentRecommendRequest,
+  type AgentRecommendResponse,
+  type AgentReplanRequest,
+  type AgentReplanResponse,
+  type PreviousPlanSnapshot,
+  type ReasoningStep,
+  type ReplanComparison,
+  type ReplanTrigger,
+  type ScoredStation,
+  type ToolCallRecord,
+} from "./agent-schemas";
+import type {
+  Recommendation,
+  RoutePlanResponse,
+  RouteWaypoint,
+  RoutingStrategy,
+  Station,
+  Vehicle,
+} from "./schemas";
+
+export interface ActiveExplainPlan {
+  vehicleId: string;
+  strategy: RoutingStrategy;
+  eventType: AgentEventType;
+  recommendation: Recommendation;
+  scoredCandidates: ScoredStation[];
+  reasoningSteps: ReasoningStep[];
+  toolCalls: ToolCallRecord[];
+  routePlan: RoutePlanResponse | null;
+  trigger: ReplanTrigger | null;
+  comparison: ReplanComparison | null;
+  previousWaypoints: RouteWaypoint[];
+  previousStationId: string | null;
+  baselineVehicleSoc: number;
+  baselineStationQueue: number;
+  latencyMs: number;
+}
+
+export async function postAgentRecommend(
+  input: AgentRecommendRequest,
+): Promise<AgentRecommendResponse> {
+  const validated = AgentRecommendRequestSchema.parse(input);
+  const response = await fetch("/api/agent/recommend", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(validated),
+  });
+  if (!response.ok) {
+    throw new Error(`Ajan öneri isteği başarısız (${response.status})`);
+  }
+  const raw: unknown = await response.json();
+  return AgentRecommendResponseSchema.parse(raw);
+}
+
+export async function postAgentReplan(
+  input: AgentReplanRequest,
+): Promise<AgentReplanResponse> {
+  const validated = AgentReplanRequestSchema.parse(input);
+  const response = await fetch("/api/agent/replan", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(validated),
+  });
+  if (!response.ok) {
+    throw new Error(`Yeniden planlama isteği başarısız (${response.status})`);
+  }
+  const raw: unknown = await response.json();
+  return AgentReplanResponseSchema.parse(raw);
+}
+
+export function buildFallbackWaypoints(
+  vehicle: Vehicle | undefined,
+  station: Station | undefined,
+): RouteWaypoint[] {
+  if (!vehicle || !station) return [];
+  return [
+    { lat: vehicle.lat, lon: vehicle.lon, label: vehicle.name, kind: "origin" },
+    {
+      lat: station.lat,
+      lon: station.lon,
+      label: station.name,
+      kind: "charging_stop",
+    },
+    {
+      lat: vehicle.destination_lat,
+      lon: vehicle.destination_lon,
+      label: "Varış Noktası",
+      kind: "destination",
+    },
+  ];
+}
+
+export function toPreviousPlanSnapshot(
+  plan: ActiveExplainPlan,
+  vehicle: Vehicle | undefined,
+  stations: Station[],
+): PreviousPlanSnapshot {
+  const winner =
+    plan.scoredCandidates.find(
+      (c) => c.station_id === plan.recommendation.recommended_station_id,
+    ) ?? plan.scoredCandidates[0];
+  const targetStation = stations.find((s) => s.id === winner.station_id);
+  const waypoints =
+    plan.routePlan && plan.routePlan.waypoints.length >= 2
+      ? plan.routePlan.waypoints
+      : buildFallbackWaypoints(vehicle, targetStation);
+  return {
+    station_id: winner.station_id,
+    station_name: winner.station_name,
+    strategy: plan.strategy,
+    total_minutes: winner.total_minutes,
+    estimated_cost_tl: winner.estimated_cost_tl,
+    arrival_soc_pct: winner.arrival_soc_pct,
+    safety_score: winner.safety_score,
+    expected_vehicle_soc_pct: plan.baselineVehicleSoc,
+    waypoints,
+  };
+}
+
+export function detectLiveAnomaly(
+  plan: ActiveExplainPlan,
+  vehicle: Vehicle | undefined,
+  stations: Station[],
+): { eventType: AgentEventType; signature: string } | null {
+  if (!vehicle || vehicle.id !== plan.vehicleId) return null;
+  const targetId = plan.recommendation.recommended_station_id;
+  const targetStation = stations.find((s) => s.id === targetId);
+  const allConnectorsFaulted =
+    targetStation !== undefined &&
+    targetStation.connectors.every((c) => c.status === "faulted");
+  if (!targetStation || targetStation.status === "faulted" || allConnectorsFaulted) {
+    return {
+      eventType: "station_fault",
+      signature: `fault:${vehicle.id}:${targetId}`,
+    };
+  }
+  const crossedCritical = plan.baselineVehicleSoc > 20 && vehicle.battery_soc <= 20;
+  const sharpDrop = plan.baselineVehicleSoc - vehicle.battery_soc >= 8;
+  if (crossedCritical || sharpDrop) {
+    return {
+      eventType: "critical_battery",
+      signature: `bat:${vehicle.id}:${Math.round(vehicle.battery_soc)}`,
+    };
+  }
+  const queueJump =
+    targetStation.queue_count >= 3 &&
+    targetStation.queue_count >= plan.baselineStationQueue + 2;
+  if (queueJump) {
+    return {
+      eventType: "high_congestion",
+      signature: `cong:${targetId}:${targetStation.queue_count}`,
+    };
+  }
+  return null;
+}

@@ -15,11 +15,13 @@ AgentEventType = Literal[
     "high_congestion",
 ]
 ReasoningStage = Literal[
+    "replan_trigger",
     "telemetry",
     "filtering",
     "scoring",
     "comparison",
     "decision",
+    "plan_diff",
     "llm_review",
 ]
 AllowedToolName = Literal[

@@ -49,7 +49,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     resolved = settings or Settings()
     application = FastAPI(
         title="ŞarjAI API",
-        version="0.6.0",
+        version="0.7.0",
         docs_url="/api/docs" if resolved.demo_mode else None,
         redoc_url=None,
     )

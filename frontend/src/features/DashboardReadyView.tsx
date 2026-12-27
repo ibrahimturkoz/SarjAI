@@ -1,9 +1,13 @@
 import { Suspense, lazy } from "react";
+import { MapRouteLegend } from "../components/MapRouteLegend";
 import { StatusBadge } from "../components/StatusBadge";
 import { VehicleCard } from "../components/VehicleCard";
+import { buildFallbackWaypoints } from "../lib/agent-client";
 import type { LiveDashboardState } from "../lib/live-state";
 import type { Scenario } from "../lib/schemas";
+import { useExplainableReplan } from "../lib/use-explainable-replan";
 import { ScenarioPanel } from "./ScenarioPanel";
+import { XaiExplainPanel } from "./XaiExplainPanel";
 
 const LazyLiveMap = lazy(() => import("../components/LiveMap"));
 
@@ -12,6 +16,7 @@ export interface DashboardReadyViewProps {
   selectedVehicleId: string | null;
   onSelectVehicle: (vehicleId: string) => void;
   onTriggerScenario: (scenario: Scenario) => Promise<void>;
+  autoInitializePlan?: boolean;
 }
 
 export function DashboardReadyView({
@@ -19,10 +24,29 @@ export function DashboardReadyView({
   selectedVehicleId,
   onSelectVehicle,
   onTriggerScenario,
+  autoInitializePlan = false,
 }: DashboardReadyViewProps): JSX.Element {
   const availCount = data.stations.filter((s) => s.status === "available").length;
   const occCount = data.stations.filter((s) => s.status === "occupied").length;
   const faultCount = data.stations.filter((s) => s.status === "faulted").length;
+
+  const replan = useExplainableReplan({
+    vehicles: data.vehicles,
+    stations: data.stations,
+    selectedVehicleId,
+    autoInitialize: autoInitializePlan,
+  });
+
+  const activePlan = replan.activePlan;
+  const recStationId = activePlan?.recommendation.recommended_station_id ?? null;
+  const activeVeh = data.vehicles.find((v) => v.id === replan.activeVehicleId);
+  const recStation = data.stations.find((s) => s.id === recStationId);
+  const activeWaypoints =
+    activePlan?.routePlan && activePlan.routePlan.waypoints.length >= 2
+      ? activePlan.routePlan.waypoints
+      : activePlan
+        ? buildFallbackWaypoints(activeVeh, recStation)
+        : [];
 
   return (
     <>
@@ -52,20 +76,51 @@ export function DashboardReadyView({
         </div>
       </section>
 
+      {data.vehicles.length > 0 && data.stations.length >= 3 && (
+        <XaiExplainPanel
+          vehicles={data.vehicles}
+          activeVehicleId={replan.activeVehicleId}
+          strategy={replan.strategy}
+          planState={replan.planState}
+          activePlan={activePlan}
+          anomalyAlert={replan.anomalyAlert}
+          errorMessage={replan.errorMessage}
+          onSelectVehicle={(vehId) => {
+            replan.selectPlanVehicle(vehId);
+            if (selectedVehicleId !== vehId) onSelectVehicle(vehId);
+          }}
+          onSelectStrategy={(next) => void replan.selectStrategy(next)}
+          onManualReplan={() => void replan.requestManualReplan()}
+        />
+      )}
+
       {data.stations.length > 0 && (
-        <Suspense
-          fallback={
-            <div className="flex h-[380px] items-center justify-center rounded-xl border border-slate-200 bg-panel text-sm text-muted dark:border-slate-800">
-              Harita katmanı yükleniyor...
-            </div>
-          }
-        >
-          <LazyLiveMap
+        <div className="space-y-2">
+          <Suspense
+            fallback={
+              <div className="flex h-[380px] items-center justify-center rounded-xl border border-slate-200 bg-panel text-sm text-muted dark:border-slate-800">
+                Harita katmanı yükleniyor...
+              </div>
+            }
+          >
+            <LazyLiveMap
+              stations={data.stations}
+              vehicles={data.vehicles}
+              selectedVehicleId={selectedVehicleId}
+              previousWaypoints={activePlan?.previousWaypoints ?? []}
+              activeWaypoints={activeWaypoints}
+              recommendedStationId={recStationId}
+              previousStationId={activePlan?.previousStationId ?? null}
+            />
+          </Suspense>
+          <MapRouteLegend
+            activeWaypoints={activeWaypoints}
+            previousWaypoints={activePlan?.previousWaypoints ?? []}
             stations={data.stations}
-            vehicles={data.vehicles}
-            selectedVehicleId={selectedVehicleId}
+            recommendedStationId={recStationId}
+            previousStationId={activePlan?.previousStationId ?? null}
           />
-        </Suspense>
+        </div>
       )}
 
       {data.demoMode && data.vehicles.length > 0 && data.stations.length > 0 && (

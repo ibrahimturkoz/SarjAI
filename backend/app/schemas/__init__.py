@@ -29,6 +29,14 @@ from app.schemas.models import (
     WeatherCondition,
 )
 from app.schemas.recommendation import Recommendation, StationCandidate
+from app.schemas.replan import (
+    AgentReplanRequest,
+    AgentReplanResponse,
+    PreviousPlanSnapshot,
+    ReplanComparison,
+    ReplanTrigger,
+    ReplanTriggerReason,
+)
 from app.schemas.routing import (
     ChargingStopPlan,
     CorridorSegmentTrace,
@@ -52,6 +60,8 @@ __all__ = [
     "AgentEventType",
     "AgentRecommendRequest",
     "AgentRecommendResponse",
+    "AgentReplanRequest",
+    "AgentReplanResponse",
     "AllowedToolName",
     "ChargingCurvePoint",
     "ChargingEstimate",
@@ -66,11 +76,15 @@ __all__ = [
     "OccupancyEstimate",
     "OccupancyRequest",
     "OperationalStatus",
+    "PreviousPlanSnapshot",
     "RangeEstimate",
     "RangeRequest",
     "ReasoningStage",
     "ReasoningStep",
     "Recommendation",
+    "ReplanComparison",
+    "ReplanTrigger",
+    "ReplanTriggerReason",
     "RoutePlanRequest",
     "RoutePlanResponse",
     "RouteWaypoint",
