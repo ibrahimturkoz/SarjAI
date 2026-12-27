@@ -1,26 +1,69 @@
-"""Canlı simülasyon durumu ve WebSocket bağlantı yöneticisi."""
+"""Canlı simülasyon durumu, akış hızı kontrolü ve WebSocket bağlantı yöneticisi."""
 
 from fastapi import WebSocket
 
 from app.api.delta import compute_delta, to_snapshot_message
 from app.core.config import Settings
 from app.schemas.scenario import Scenario
+from app.schemas.telemetry import SimulationControlState, SimulationSpeed
 from app.schemas.ws import WsDeltaMessage, WsSnapshotMessage
 from app.simulator.engine import SimulationEngine
 
 
 class LiveSimulationHub:
-    """Simülatör durumunu yönetir ve bağlı WebSocket istemcilerine delta yayar."""
+    """Simülatör durumunu, hız/duraklatma kontrolünü ve WS yayınını yönetir."""
 
     def __init__(self, settings: Settings) -> None:
         self._demo_mode = settings.demo_mode
         self._engine = SimulationEngine(seed=settings.sim_seed)
         self._clients: set[WebSocket] = set()
+        self._paused: bool = False
+        self._speed_multiplier: SimulationSpeed = 1
 
     @property
     def tick(self) -> int:
         """Aktif simülasyon adım sayısını döndürür."""
         return self._engine.tick
+
+    @property
+    def seed(self) -> int:
+        """Aktif simülasyon tohum değerini döndürür."""
+        return self._engine.seed
+
+    @property
+    def paused(self) -> bool:
+        """Simülasyon akışının duraklatılıp duraklatılmadığını döndürür."""
+        return self._paused
+
+    @property
+    def speed_multiplier(self) -> SimulationSpeed:
+        """Aktif simülasyon hız çarpanını (1x / 2x / 5x) döndürür."""
+        return self._speed_multiplier
+
+    def control_state(self) -> SimulationControlState:
+        """Mevcut simülasyon akış kontrol durumunu yapılandırılmış şemayla döndürür."""
+        return SimulationControlState(
+            paused=self._paused,
+            speed_multiplier=self._speed_multiplier,
+            tick=self._engine.tick,
+            seed=self._engine.seed,
+        )
+
+    def set_paused(self, paused: bool) -> SimulationControlState:
+        """Simülasyon akışını duraklatır veya devam ettirir."""
+        self._paused = paused
+        return self.control_state()
+
+    def set_speed(self, speed_multiplier: SimulationSpeed) -> SimulationControlState:
+        """Simülasyon akış hızını (1x, 2x veya 5x) günceller."""
+        self._speed_multiplier = speed_multiplier
+        return self.control_state()
+
+    def ws_tick_timeout(self) -> float:
+        """WebSocket döngüsü için aktif hıza göre bekleme süresini (sn) hesaplar."""
+        if self._paused:
+            return 0.5
+        return round(1.0 / float(self._speed_multiplier), 3)
 
     def connect(self, websocket: WebSocket) -> None:
         """Yeni doğrulanmış WebSocket istemcisini kaydeder."""
@@ -34,6 +77,11 @@ class LiveSimulationHub:
         """Mevcut simülasyon durumunu tam snapshot şemasıyla döndürür."""
         return to_snapshot_message(self._engine.snapshot(), demo_mode=self._demo_mode)
 
+    def reset_and_snapshot(self, seed: int | None = None) -> WsSnapshotMessage:
+        """Simülasyonu verilen tohumla sıfırlar ve yeni tam snapshot mesajını döndürür."""
+        self._engine.reset(seed=seed)
+        return self.snapshot_message()
+
     def step_and_diff(self, dt_seconds: float = 15.0) -> WsDeltaMessage:
         """Simülasyonu bir adım ilerletir ve yalnızca değişen kayıtları döndürür."""
         before = self._engine.snapshot()
@@ -46,11 +94,9 @@ class LiveSimulationHub:
         after = self._engine.trigger_scenario(scenario)
         return compute_delta(before, after)
 
-    async def broadcast_delta(self, delta: WsDeltaMessage) -> None:
-        """Delta mesajını tüm aktif WebSocket istemcilerine gönderir."""
+    async def _broadcast_payload(self, payload: dict[str, object]) -> None:
         if not self._clients:
             return
-        payload = delta.model_dump(mode="json")
         stale: list[WebSocket] = []
         for client in list(self._clients):
             try:
@@ -59,3 +105,11 @@ class LiveSimulationHub:
                 stale.append(client)
         for client in stale:
             self._clients.discard(client)
+
+    async def broadcast_delta(self, delta: WsDeltaMessage) -> None:
+        """Delta mesajını tüm aktif WebSocket istemcilerine gönderir."""
+        await self._broadcast_payload(delta.model_dump(mode="json"))
+
+    async def broadcast_snapshot(self, snapshot: WsSnapshotMessage) -> None:
+        """Tam sıfırlama sonrasında yeni snapshot mesajını tüm istemcilere gönderir."""
+        await self._broadcast_payload(snapshot.model_dump(mode="json"))

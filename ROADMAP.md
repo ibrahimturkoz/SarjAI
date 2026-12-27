@@ -76,9 +76,9 @@ Branch akışı: `main` ← `develop` ← `phase/0..9-*`.
 ## Faz 7 — Etkileşimli Telemetri Grafikleri ve Simülasyon Kontrolü (`phase/7-telemetry-analytics`)
 **Görevler:** Saf erişilebilir SVG ile **CC-CV Şarj Eğrisi (`%SoC vs kW & dk`)** ve **Koridor Batarya SoC / Eğim Profili** grafikleri; canlı simülasyon kontrol çubuğu (`Duraklat/Devam`, `1x / 2x / 5x Hız`, `Tek Adım`, `Seed Sıfırla`).
 **Kabul kriterleri**
-- [ ] Grafikler harici ağır kütüphane eklemeden başlangıç JS bütçesini (≤ 250 KB gzip) korur
-- [ ] Simülasyon hız ve duraklatma kontrolleri WebSocket/API ile senkron çalışır
-- [ ] Grafiklerin ekran okuyucu özet metinleri (`aria-label` / tablo özeti) mevcuttur
+- [x] Grafikler harici ağır kütüphane eklemeden başlangıç JS bütçesini (≤ 250 KB gzip) korur
+- [x] Simülasyon hız ve duraklatma kontrolleri WebSocket/API ile senkron çalışır
+- [x] Grafiklerin ekran okuyucu özet metinleri (`aria-label` / tablo özeti) mevcuttur
 
 ## Faz 8 — Karar Denetim Günlüğü (Audit Log) ve Sefer Raporu (`phase/8-audit-replay`)
 **Görevler:** SQLite tabanlı hafif olay ve ajan karar günlüğü (`backend/app/core/audit.py`); geçmiş anomalileri ve karar gerekçelerini listeleyen denetim çekmecesi; tek tıkla indirilebilir Markdown/JSON sefer analiz raporu.

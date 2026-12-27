@@ -9,6 +9,7 @@ from app.api.hub import LiveSimulationHub
 from app.api.models_routes import models_router
 from app.api.routes import api_router
 from app.api.routing_routes import routing_router
+from app.api.telemetry_routes import telemetry_router
 from app.api.ws import ws_router
 from app.core.config import Settings
 from app.core.rate_limit import SlidingWindowRateLimiter
@@ -49,7 +50,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     resolved = settings or Settings()
     application = FastAPI(
         title="ŞarjAI API",
-        version="0.7.0",
+        version="0.8.0",
         docs_url="/api/docs" if resolved.demo_mode else None,
         redoc_url=None,
     )
@@ -62,7 +63,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["GET", "POST"],
         allow_headers=["Content-Type"],
     )
-    for router in (api_router, models_router, routing_router, agent_router, ws_router):
+    for router in (
+        api_router,
+        models_router,
+        routing_router,
+        agent_router,
+        telemetry_router,
+        ws_router,
+    ):
         application.include_router(router)
     return application
 
