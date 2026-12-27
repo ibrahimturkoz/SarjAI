@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query, Request, status
 
 from app.api.hub import LiveSimulationHub
+from app.core.audit import AuditLogStore
 from app.core.config import Settings
 from app.core.rate_limit import SlidingWindowRateLimiter
 from app.models import ChargingCurveEstimator
@@ -250,6 +251,8 @@ async def update_simulation_control(
         return SimulationControlResponse(control=hub.control_state(), delta=delta)
 
     snapshot = hub.reset_and_snapshot(seed=payload.seed)
+    store: AuditLogStore = request.app.state.audit_store
+    store.record_simulation_reset(tick=hub.tick, seed=hub.seed)
     await hub.broadcast_snapshot(snapshot)
     return SimulationControlResponse(control=hub.control_state(), snapshot=snapshot)
 

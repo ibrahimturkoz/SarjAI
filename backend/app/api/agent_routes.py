@@ -4,6 +4,7 @@ from fastapi import APIRouter, HTTPException, Request, status
 
 from app.agent import ChargingDecisionAgent, InsufficientCandidatesError
 from app.api.hub import LiveSimulationHub
+from app.core.audit import AuditLogStore
 from app.core.rate_limit import SlidingWindowRateLimiter
 from app.schemas.agent import AgentRecommendRequest, AgentRecommendResponse
 from app.schemas.replan import AgentReplanRequest, AgentReplanResponse
@@ -44,9 +45,12 @@ async def recommend_charging_station(
     snapshot = hub.snapshot_message()
     vehicle = _find_vehicle(snapshot.vehicles, payload.vehicle_id)
     try:
-        return await agent.recommend(payload, vehicle=vehicle, stations=snapshot.stations)
+        result = await agent.recommend(payload, vehicle=vehicle, stations=snapshot.stations)
     except InsufficientCandidatesError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    store: AuditLogStore = request.app.state.audit_store
+    store.record_recommendation(response=result, tick=hub.tick, seed=hub.seed)
+    return result
 
 
 @agent_router.post("/replan", response_model=AgentReplanResponse)
@@ -61,6 +65,9 @@ async def replan_charging_route(
     snapshot = hub.snapshot_message()
     vehicle = _find_vehicle(snapshot.vehicles, payload.vehicle_id)
     try:
-        return await agent.replan(payload, vehicle=vehicle, stations=snapshot.stations)
+        result = await agent.replan(payload, vehicle=vehicle, stations=snapshot.stations)
     except InsufficientCandidatesError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    store: AuditLogStore = request.app.state.audit_store
+    store.record_replan(response=result, tick=hub.tick, seed=hub.seed)
+    return result

@@ -5,12 +5,14 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.agent import ChargingDecisionAgent
 from app.api.agent_routes import agent_router
+from app.api.audit_routes import audit_router
 from app.api.hub import LiveSimulationHub
 from app.api.models_routes import models_router
 from app.api.routes import api_router
 from app.api.routing_routes import routing_router
 from app.api.telemetry_routes import telemetry_router
 from app.api.ws import ws_router
+from app.core.audit import AuditLogStore
 from app.core.config import Settings
 from app.core.rate_limit import SlidingWindowRateLimiter
 from app.core.security import SecurityHeadersMiddleware
@@ -21,6 +23,7 @@ from app.routing import CorridorRoutePlanner
 def _attach_services(application: FastAPI, resolved: Settings) -> None:
     application.state.settings = resolved
     application.state.hub = LiveSimulationHub(resolved)
+    application.state.audit_store = AuditLogStore(resolved.audit_db_path)
     application.state.rate_limiter = SlidingWindowRateLimiter(
         max_requests=resolved.rate_limit_per_min
     )
@@ -50,7 +53,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     resolved = settings or Settings()
     application = FastAPI(
         title="ŞarjAI API",
-        version="0.8.0",
+        version="0.9.0",
         docs_url="/api/docs" if resolved.demo_mode else None,
         redoc_url=None,
     )
@@ -69,6 +72,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         routing_router,
         agent_router,
         telemetry_router,
+        audit_router,
         ws_router,
     ):
         application.include_router(router)

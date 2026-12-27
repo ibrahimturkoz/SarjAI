@@ -3,6 +3,7 @@
 from fastapi import APIRouter, HTTPException, Request, status
 
 from app.api.hub import LiveSimulationHub
+from app.core.audit import AuditLogStore
 from app.core.config import Settings
 from app.core.rate_limit import SlidingWindowRateLimiter
 from app.schemas.common import HealthResponse
@@ -18,7 +19,7 @@ async def get_health(request: Request) -> HealthResponse:
     settings: Settings = request.app.state.settings
     return HealthResponse(
         status="ok",
-        phase="7-telemetry-analytics",
+        phase="8-audit-replay",
         demo_mode=settings.demo_mode,
     )
 
@@ -60,5 +61,7 @@ async def trigger_scenario_endpoint(
             detail=str(exc),
         ) from exc
 
+    store: AuditLogStore = request.app.state.audit_store
+    store.record_scenario(scenario=scenario, tick=hub.tick, seed=hub.seed)
     await hub.broadcast_delta(delta)
     return delta
