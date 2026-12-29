@@ -1,40 +1,22 @@
-import { AlertTriangle, CheckCircle2, Clock } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Clock, type LucideIcon } from "lucide-react";
+import { STATUS_LABELS } from "../lib/labels";
 import type { OperationalStatus } from "../lib/schemas";
 
-interface StatusBadgeProps {
-  status: OperationalStatus;
-}
-
-const STATUS_META: Record<
+export const STATUS_META: Record<
   OperationalStatus,
-  { label: string; className: string; Icon: typeof CheckCircle2 }
+  { tone: string; bar: string; Icon: LucideIcon }
 > = {
-  available: {
-    label: "Müsait",
-    className:
-      "border-emerald-700/30 bg-emerald-500/15 text-emerald-900 dark:text-emerald-200",
-    Icon: CheckCircle2,
-  },
-  occupied: {
-    label: "Dolu",
-    className: "border-amber-700/30 bg-amber-500/15 text-amber-900 dark:text-amber-200",
-    Icon: Clock,
-  },
-  faulted: {
-    label: "Arızalı",
-    className: "border-rose-700/30 bg-rose-500/15 text-rose-900 dark:text-rose-200",
-    Icon: AlertTriangle,
-  },
+  available: { tone: "tone-ok", bar: "bg-emerald-600", Icon: CheckCircle2 },
+  occupied: { tone: "tone-warn", bar: "bg-amber-500", Icon: Clock },
+  faulted: { tone: "tone-bad", bar: "bg-rose-600", Icon: AlertTriangle },
 };
 
-export function StatusBadge({ status }: StatusBadgeProps): JSX.Element {
-  const { label, className, Icon } = STATUS_META[status];
+export function StatusBadge({ status }: { status: OperationalStatus }): JSX.Element {
+  const { tone, Icon } = STATUS_META[status];
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${className}`}
-    >
+    <span className={`pill whitespace-nowrap ${tone}`}>
       <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-      <span>{label}</span>
+      <span>{STATUS_LABELS[status]}</span>
     </span>
   );
 }

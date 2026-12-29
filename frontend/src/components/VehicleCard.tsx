@@ -1,4 +1,13 @@
-import { AlertTriangle, Battery, CheckCircle2, Gauge, Navigation } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Gauge,
+  MapPin,
+  Mountain,
+  Navigation,
+  Thermometer,
+} from "lucide-react";
+import { describeLocation } from "../lib/location";
 import type { Vehicle } from "../lib/schemas";
 
 export interface VehicleCardProps {
@@ -12,75 +21,75 @@ export function VehicleCard({
   selected,
   onSelect,
 }: VehicleCardProps): JSX.Element {
-  const isCritical = vehicle.battery_soc < 20;
-  const barColor = isCritical ? "bg-rose-600" : "bg-emerald-600";
+  const soc = vehicle.battery_soc;
+  const isCritical = soc < 20;
+  const StatusIcon = isCritical ? AlertTriangle : CheckCircle2;
+  const facts = [
+    { Icon: Gauge, text: `${vehicle.speed_kmh.toFixed(0)} km/sa` },
+    {
+      Icon: Mountain,
+      text: `Eğim ${vehicle.slope_pct < 0 ? "-" : ""}%${Math.abs(vehicle.slope_pct).toFixed(1)}`,
+    },
+    { Icon: Thermometer, text: `${vehicle.ambient_temp_c.toFixed(0)}°C` },
+  ];
 
   return (
     <article
       aria-label={`${vehicle.name} durum kartı`}
-      className={`rounded-xl border p-4 transition-colors ${
-        selected
-          ? "border-accent bg-sky-500/5"
-          : "border-slate-200 bg-panel dark:border-slate-800"
-      }`}
+      className={`card space-y-4 p-5 ${selected ? "ring-2 ring-accent" : ""}`}
     >
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 className="text-sm font-bold">{vehicle.name}</h3>
-          <p className="text-xs text-muted">
-            {vehicle.lat.toFixed(3)}, {vehicle.lon.toFixed(3)}
+          <h3 className="font-semibold">{vehicle.name}</h3>
+          <p className="mt-0.5 flex items-center gap-1 text-sm text-muted">
+            <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            {describeLocation(vehicle.lat, vehicle.lon)}
           </p>
         </div>
-        <span
-          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-            isCritical
-              ? "border-rose-700/30 bg-rose-500/15 text-rose-900 dark:text-rose-200"
-              : "border-emerald-700/30 bg-emerald-500/15 text-emerald-900 dark:text-emerald-200"
-          }`}
-        >
-          {isCritical ? (
-            <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
-          ) : (
-            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-          )}
+        <span className={`pill ${isCritical ? "tone-bad" : "tone-ok"}`}>
+          <StatusIcon className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{isCritical ? "Kritik Batarya" : "Normal Seyir"}</span>
         </span>
       </div>
 
-      <div className="mt-3 space-y-1.5">
-        <div className="flex items-center justify-between text-xs font-semibold">
-          <span className="inline-flex items-center gap-1">
-            <Battery className="h-3.5 w-3.5" aria-hidden="true" />
-            Batarya
+      <div className="space-y-2">
+        <div className="flex items-baseline justify-between">
+          <span className="text-2xl font-semibold tabular-nums">%{soc.toFixed(1)}</span>
+          <span className="text-xs text-muted">
+            {vehicle.battery_capacity_kwh} kWh batarya
           </span>
-          <span>%{vehicle.battery_soc.toFixed(1)}</span>
         </div>
-        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+        <div
+          role="progressbar"
+          aria-label="Batarya seviyesi"
+          aria-valuenow={Math.round(soc)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          className="h-2 overflow-hidden rounded-full bg-subtle"
+        >
           <div
-            className={`h-full ${barColor}`}
-            style={{ width: `${Math.min(100, Math.max(0, vehicle.battery_soc))}%` }}
+            className={`h-full rounded-full transition-all ${isCritical ? "bg-rose-600" : "bg-emerald-600"}`}
+            style={{ width: `${soc}%` }}
           />
         </div>
       </div>
 
-      <div className="mt-3 flex items-center justify-between text-xs text-muted">
-        <span className="inline-flex items-center gap-1">
-          <Gauge className="h-3.5 w-3.5" aria-hidden="true" />
-          {vehicle.speed_kmh.toFixed(0)} km/sa
-        </span>
-        <span>
-          Eğim %{vehicle.slope_pct.toFixed(1)} · {vehicle.ambient_temp_c.toFixed(0)}°C
-        </span>
-      </div>
+      <ul className="flex flex-wrap justify-between gap-2 text-sm tabular-nums text-muted">
+        {facts.map(({ Icon, text }, i) => (
+          <li key={i} className="inline-flex items-center gap-1.5">
+            <Icon className="h-4 w-4" aria-hidden="true" />
+            {text}
+          </li>
+        ))}
+      </ul>
 
       <button
         type="button"
         onClick={() => onSelect(vehicle.id)}
-        aria-pressed={selected}
-        className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+        className={`btn w-full ${selected ? "btn-active" : ""}`}
       >
-        <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
-        <span>{selected ? "Haritada Odaklandı" : "Haritada Odakla"}</span>
+        <Navigation className="h-4 w-4" aria-hidden="true" />
+        <span>{selected ? "Seçili araç · Haritada göster" : "Haritada Odakla"}</span>
       </button>
     </article>
   );

@@ -1,128 +1,172 @@
 import { useState } from "react";
-import { AlertOctagon, BatteryWarning, RotateCcw } from "lucide-react";
+import {
+  AlertOctagon,
+  BatteryWarning,
+  CheckCircle2,
+  FlaskConical,
+  RotateCcw,
+} from "lucide-react";
+import { CardHeader, ErrorNotice } from "../components/ui";
+import { STATUS_LABELS, errorText } from "../lib/labels";
 import type { Scenario, ScenarioType, Station, Vehicle } from "../lib/schemas";
 
 export interface ScenarioPanelProps {
   vehicles: Vehicle[];
   stations: Station[];
   onTrigger: (scenario: Scenario) => Promise<void>;
+  defaultVehicleId?: string;
+  defaultStationId?: string | null;
+}
+
+const ACTIONS = [
+  {
+    type: "critical_battery",
+    label: "Kritik Batarya",
+    text: "Bataryayı Düşür (%12)",
+    Icon: BatteryWarning,
+    cls: "btn border-transparent bg-rose-700 text-white hover:bg-rose-800",
+  },
+  {
+    type: "station_fault",
+    label: "İstasyon Arızası",
+    text: "İstasyonu Arızala",
+    Icon: AlertOctagon,
+    cls: "btn border-transparent bg-amber-700 text-white hover:bg-amber-800",
+  },
+  {
+    type: "normal",
+    label: "Normal Durum",
+    text: "Normale Döndür",
+    Icon: RotateCcw,
+    cls: "btn",
+  },
+] as const;
+
+function TargetSelect({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: string;
+  onChange: (id: string) => void;
+  options: { id: string; text: string }[];
+}): JSX.Element {
+  return (
+    <label className="flex min-w-0 flex-col gap-1 text-xs font-medium text-muted">
+      <span>{label}</span>
+      <select
+        aria-label={label}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="field"
+      >
+        {options.map((o) => (
+          <option key={o.id} value={o.id}>
+            {o.text}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
 }
 
 export function ScenarioPanel({
   vehicles,
   stations,
   onTrigger,
+  defaultVehicleId,
+  defaultStationId,
 }: ScenarioPanelProps): JSX.Element {
-  const [vehicleId, setVehicleId] = useState<string>(vehicles[0]?.id ?? "");
-  const [stationId, setStationId] = useState<string>(stations[0]?.id ?? "");
+  const [pickedVehicle, setPickedVehicle] = useState<string | null>(null);
+  const [pickedStation, setPickedStation] = useState<string | null>(null);
   const [busy, setBusy] = useState<boolean>(false);
-  const [feedback, setFeedback] = useState<string>("");
+  const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const resolve = (
+    items: { id: string }[],
+    ...ids: (string | null | undefined)[]
+  ): string =>
+    ids.find((id): id is string => !!id && items.some((i) => i.id === id)) ??
+    items[0]?.id ??
+    "";
+  const vehicleId = resolve(vehicles, pickedVehicle, defaultVehicleId);
+  const stationId = resolve(stations, pickedStation, defaultStationId);
 
   const handleAction = async (type: ScenarioType, label: string): Promise<void> => {
     setBusy(true);
-    setFeedback("");
-    const targetVeh = vehicleId || vehicles[0]?.id || null;
-    const targetSt = stationId || stations[0]?.id || null;
+    setFeedback(null);
+    // Arızalanan durak öneriden düşse de geri alınabilmesi için seçim sabitlenir.
+    if (type === "station_fault") setPickedStation(stationId);
     try {
       await onTrigger({
         id: `sc-${type}-${Date.now()}`,
         scenario_type: type,
         seed: 42,
-        target_vehicle_id: targetVeh,
-        target_station_id: targetSt,
+        target_vehicle_id: vehicleId || null,
+        target_station_id: stationId || null,
         battery_drop_to_soc: type === "critical_battery" ? 12 : null,
       });
-      setFeedback(`${label} senaryosu uygulandı.`);
+      setFeedback({ ok: true, text: `${label} senaryosu uygulandı.` });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Senaryo tetiklenemedi";
-      setFeedback(`Hata: ${msg}`);
+      setFeedback({ ok: false, text: errorText(err, "Senaryo uygulanamadı") });
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <section
-      aria-label="Demo senaryo tetikleme paneli"
-      className="rounded-xl border border-slate-200 bg-panel p-5 shadow-sm dark:border-slate-800"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-base font-bold">Senaryo Tetikleme Paneli (DEMO_MODE)</h2>
-          <p className="text-xs text-muted">
-            Kontrollü anomali oluşturup canlı harita ve kart güncellemelerini izleyin.
-          </p>
-        </div>
-        {feedback && (
-          <p aria-live="polite" className="text-xs font-semibold text-accent">
-            {feedback}
-          </p>
-        )}
+    <section aria-label="Demo senaryo tetikleme paneli" className="card space-y-4 p-5">
+      <CardHeader
+        icon={FlaskConical}
+        title="Olay oluştur"
+        subtitle="Bir sorun yaratıp sistemin tepkisini izleyin"
+      />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <TargetSelect
+          label="Hedef araç"
+          value={vehicleId}
+          onChange={setPickedVehicle}
+          options={vehicles.map((v) => ({
+            id: v.id,
+            text: `${v.name} · %${v.battery_soc.toFixed(0)}`,
+          }))}
+        />
+        <TargetSelect
+          label="Hedef istasyon"
+          value={stationId}
+          onChange={setPickedStation}
+          options={stations.map((s) => ({
+            id: s.id,
+            text: `${s.name} · ${STATUS_LABELS[s.status]}`,
+          }))}
+        />
       </div>
-
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-1 text-xs font-semibold">
-          <span>Hedef Araç</span>
-          <select
-            value={vehicleId}
-            onChange={(e) => setVehicleId(e.target.value)}
-            className="min-h-[44px] rounded-lg border border-slate-300 bg-surface px-3 text-sm dark:border-slate-700"
+      <div className="flex flex-wrap gap-2">
+        {ACTIONS.map(({ type, label, text, Icon, cls }) => (
+          <button
+            key={type}
+            type="button"
+            disabled={busy}
+            onClick={() => void handleAction(type, label)}
+            className={cls}
           >
-            {vehicles.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.name} (%{v.battery_soc.toFixed(0)})
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="flex flex-col gap-1 text-xs font-semibold">
-          <span>Hedef İstasyon</span>
-          <select
-            value={stationId}
-            onChange={(e) => setStationId(e.target.value)}
-            className="min-h-[44px] rounded-lg border border-slate-300 bg-surface px-3 text-sm dark:border-slate-700"
-          >
-            {stations.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name} ({s.status})
-              </option>
-            ))}
-          </select>
-        </label>
+            <Icon className="h-4 w-4" aria-hidden="true" />
+            <span>{text}</span>
+          </button>
+        ))}
       </div>
-
-      <div className="mt-4 flex flex-wrap gap-3">
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => void handleAction("critical_battery", "Kritik Batarya")}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-rose-700 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-800 disabled:opacity-50"
+      {feedback?.ok && (
+        <p
+          aria-live="polite"
+          className="flex items-center gap-1.5 text-sm text-emerald-700 dark:text-emerald-300"
         >
-          <BatteryWarning className="h-4 w-4" aria-hidden="true" />
-          <span>Bataryayı Düşür (%12)</span>
-        </button>
-
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => void handleAction("station_fault", "İstasyon Arızası")}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-amber-700 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-800 disabled:opacity-50"
-        >
-          <AlertOctagon className="h-4 w-4" aria-hidden="true" />
-          <span>İstasyonu Arızala</span>
-        </button>
-
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => void handleAction("normal", "Normal Durum")}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:hover:bg-slate-800"
-        >
-          <RotateCcw className="h-4 w-4" aria-hidden="true" />
-          <span>Normale Döndür</span>
-        </button>
-      </div>
+          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+          {feedback.text}
+        </p>
+      )}
+      {feedback && !feedback.ok && <ErrorNotice text={feedback.text} />}
     </section>
   );
 }

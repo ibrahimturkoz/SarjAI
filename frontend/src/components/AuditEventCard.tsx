@@ -1,210 +1,189 @@
 import { useState } from "react";
 import {
+  AlertOctagon,
   AlertTriangle,
-  CheckCircle2,
   ChevronDown,
-  ChevronUp,
+  ChevronLeft,
+  ChevronRight,
   Info,
   ShieldCheck,
-  StepBack,
-  StepForward,
+  type LucideIcon,
 } from "lucide-react";
 import type {
   AuditCategory,
   AuditEventRecord,
   AuditSeverity,
 } from "../lib/audit-schemas";
+import { humanize, type NameLookup } from "../lib/labels";
 
 export const AUDIT_CATEGORY_LABELS: Record<AuditCategory, string> = {
-  scenario_trigger: "Senaryo Tetiklemesi",
-  agent_recommend: "Ajan Şarj Önerisi",
-  agent_replan: "Canlı Yeniden Planlama",
-  simulation_reset: "Simülasyon Sıfırlama",
+  scenario_trigger: "Senaryo",
+  agent_recommend: "Şarj önerisi",
+  agent_replan: "Yeniden planlama",
+  simulation_reset: "Sıfırlama",
 };
 
-interface SeverityVisual {
-  label: string;
-  badgeClass: string;
-  Icon: typeof Info;
-}
-
-const SEVERITY_VISUALS: Record<AuditSeverity, SeverityVisual> = {
-  info: {
-    label: "Bilgi",
-    badgeClass: "border-sky-500/40 bg-sky-500/10 text-sky-900 dark:text-sky-200",
-    Icon: CheckCircle2,
-  },
-  warning: {
-    label: "Uyarı",
-    badgeClass: "border-amber-500/40 bg-amber-500/15 text-amber-900 dark:text-amber-200",
-    Icon: Info,
-  },
-  critical: {
-    label: "Kritik",
-    badgeClass: "border-rose-500/40 bg-rose-500/15 text-rose-900 dark:text-rose-200",
-    Icon: AlertTriangle,
-  },
-};
+const SEVERITY: Record<AuditSeverity, { label: string; tone: string; Icon: LucideIcon }> =
+  {
+    info: { label: "Bilgi", tone: "tone-info", Icon: Info },
+    warning: { label: "Uyarı", tone: "tone-warn", Icon: AlertTriangle },
+    critical: { label: "Kritik", tone: "tone-bad", Icon: AlertOctagon },
+  };
 
 function formatTimestamp(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  return date.toISOString().replace("T", " ").slice(0, 19) + " UTC";
+  return date.toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "medium" });
 }
 
-export interface AuditReplayBarProps {
-  chronologicalEvents: readonly AuditEventRecord[];
-  replayIndex: number;
-  onChangeIndex: (nextIndex: number) => void;
+function eventNames(event: AuditEventRecord, names?: NameLookup): NameLookup {
+  const merged = new Map(names);
+  for (const c of event.top_candidates) merged.set(c.station_id, c.station_name);
+  return merged;
 }
 
 export function AuditReplayBar({
-  chronologicalEvents,
-  replayIndex,
-  onChangeIndex,
-}: AuditReplayBarProps): JSX.Element | null {
-  if (chronologicalEvents.length === 0) return null;
-  const safeIdx = Math.min(Math.max(0, replayIndex), chronologicalEvents.length - 1);
-  const current = chronologicalEvents[safeIdx];
+  events,
+  index,
+  onChange,
+  names,
+}: {
+  events: readonly AuditEventRecord[];
+  index: number;
+  onChange: (next: number) => void;
+  names?: NameLookup;
+}): JSX.Element | null {
+  const current = events[index];
   if (!current) return null;
-
   return (
     <div
-      aria-label="Karar geçmişi adım adım inceleme çubuğu"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-surface p-3 text-xs dark:border-slate-800"
+      aria-label="Adım adım inceleme"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-subtle p-3 text-sm"
     >
-      <div className="space-y-0.5">
-        <p className="font-bold">
-          Adım İnceleme (Replay): Olay {safeIdx + 1} / {chronologicalEvents.length} · #
-          {current.id} {current.title}
+      <div className="min-w-0 flex-1" aria-live="polite">
+        <p className="text-xs text-muted">
+          Adım adım inceleme · Olay {index + 1} / {events.length}
         </p>
-        <p className="text-muted">
-          Simülasyon Adımı #{current.tick} · Seed {current.seed} · {current.summary}
+        <p className="font-medium">
+          {humanize(current.title, eventNames(current, names))}
         </p>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex gap-2">
         <button
           type="button"
-          disabled={safeIdx <= 0}
-          onClick={() => onChangeIndex(safeIdx - 1)}
+          disabled={index <= 0}
+          onClick={() => onChange(index - 1)}
           aria-label="Önceki denetim olayı"
-          className="inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-40 dark:border-slate-700 dark:hover:bg-slate-800"
+          className="btn"
         >
-          <StepBack className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Önceki</span>
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+          Önceki
         </button>
         <button
           type="button"
-          disabled={safeIdx >= chronologicalEvents.length - 1}
-          onClick={() => onChangeIndex(safeIdx + 1)}
+          disabled={index >= events.length - 1}
+          onClick={() => onChange(index + 1)}
           aria-label="Sonraki denetim olayı"
-          className="inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-40 dark:border-slate-700 dark:hover:bg-slate-800"
+          className="btn"
         >
-          <span>Sonraki</span>
-          <StepForward className="h-3.5 w-3.5" aria-hidden="true" />
+          Sonraki
+          <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
     </div>
   );
 }
 
-export interface AuditEventCardProps {
+function EventDetails({
+  event,
+  names,
+}: {
   event: AuditEventRecord;
-  highlighted?: boolean;
+  names: NameLookup;
+}): JSX.Element {
+  return (
+    <div className="mt-3 space-y-3 border-t border-line pt-3 text-sm">
+      <ul className="list-disc space-y-1 pl-5 text-muted">
+        {event.rationale.map((line, i) => (
+          <li key={i}>{humanize(line, names)}</li>
+        ))}
+      </ul>
+      {event.top_candidates.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {event.top_candidates.map((c) => (
+            <span key={c.station_id} className="pill tone-neutral">
+              {c.station_name} · {c.composite_score.toFixed(1)} puan ·{" "}
+              {c.total_minutes.toFixed(0)} dk
+            </span>
+          ))}
+        </div>
+      )}
+      <p className="text-xs text-muted">
+        Kayıt no {event.id} · Simülasyon adımı {event.tick} · Doğrulama kodu{" "}
+        <span className="font-mono">{event.integrity_sha256.slice(0, 12)}</span>
+      </p>
+    </div>
+  );
 }
 
 export function AuditEventCard({
   event,
   highlighted = false,
-}: AuditEventCardProps): JSX.Element {
-  const [expanded, setExpanded] = useState<boolean>(false);
-  const sev = SEVERITY_VISUALS[event.severity];
-  const SevIcon = sev.Icon;
+  names,
+}: {
+  event: AuditEventRecord;
+  highlighted?: boolean;
+  names?: NameLookup;
+}): JSX.Element {
+  const [open, setOpen] = useState<boolean>(false);
+  const { label, tone, Icon } = SEVERITY[event.severity];
+  const lookup = eventNames(event, names);
+  const vehicle = event.vehicle_id ? lookup.get(event.vehicle_id) : undefined;
   const hasDetails = event.rationale.length > 0 || event.top_candidates.length > 0;
 
   return (
     <li
-      className={`rounded-lg border p-3.5 transition-colors ${
-        highlighted
-          ? "border-accent bg-sky-500/5"
-          : "border-slate-200 bg-surface dark:border-slate-800"
-      }`}
+      className={`rounded-xl border p-4 ${highlighted ? "border-accent bg-accent-soft" : "border-line"}`}
     >
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${sev.badgeClass}`}
-            >
-              <SevIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{sev.label}</span>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1 basis-72 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+            <span className={`pill ${tone}`}>
+              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+              {label}
             </span>
-            <span className="rounded bg-slate-200/70 px-2 py-0.5 text-[11px] font-semibold dark:bg-slate-800">
-              {AUDIT_CATEGORY_LABELS[event.category]}
-            </span>
-            <span className="text-[11px] text-muted">
-              #{event.id} · Adım #{event.tick} · {formatTimestamp(event.created_at)}
-            </span>
+            <span>{AUDIT_CATEGORY_LABELS[event.category]}</span>
+            {vehicle && <span>· {vehicle}</span>}
+            <time dateTime={event.created_at}>· {formatTimestamp(event.created_at)}</time>
+            {event.confidence != null && (
+              <span>· Güven %{Math.round(event.confidence * 100)}</span>
+            )}
+            {event.prompt_injection_blocked && (
+              <span className="pill tone-warn">
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                Enjeksiyon Engellendi
+              </span>
+            )}
           </div>
-          <h3 className="text-sm font-bold">{event.title}</h3>
-          <p className="text-xs text-muted">{event.summary}</p>
+          <h3 className="font-semibold">{humanize(event.title, lookup)}</h3>
+          <p className="text-sm text-muted">{humanize(event.summary, lookup)}</p>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2 text-[11px]">
-          {event.confidence !== null && event.confidence !== undefined && (
-            <span className="rounded-md border border-slate-300 px-2 py-1 font-semibold dark:border-slate-700">
-              Güven %{(event.confidence * 100).toFixed(0)}
-            </span>
-          )}
-          {event.prompt_injection_blocked && (
-            <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-1 font-semibold text-amber-900 dark:text-amber-200">
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Enjeksiyon Engellendi</span>
-            </span>
-          )}
-          {hasDetails && (
-            <button
-              type="button"
-              aria-expanded={expanded}
-              onClick={() => setExpanded((prev) => !prev)}
-              className="inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent dark:border-slate-700 dark:hover:bg-slate-800"
-            >
-              {expanded ? (
-                <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : (
-                <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
-              <span>Gerekçe</span>
-            </button>
-          )}
-        </div>
+        {hasDetails && (
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen((p) => !p)}
+            className="btn"
+          >
+            Gerekçe
+            <ChevronDown
+              className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`}
+              aria-hidden="true"
+            />
+          </button>
+        )}
       </div>
-
-      {expanded && hasDetails && (
-        <div className="mt-3 space-y-2 border-t border-slate-200 pt-2.5 text-xs dark:border-slate-800">
-          {event.rationale.length > 0 && (
-            <ul className="list-inside list-disc space-y-1 text-muted">
-              {event.rationale.map((line, idx) => (
-                <li key={`${event.id}-rat-${idx}`}>{line}</li>
-              ))}
-            </ul>
-          )}
-          {event.top_candidates.length > 0 && (
-            <p className="text-[11px] font-medium text-muted">
-              En İyi Adaylar:{" "}
-              {event.top_candidates
-                .map(
-                  (c) =>
-                    `${c.station_name} (${c.composite_score.toFixed(1)}p, ${c.total_minutes.toFixed(1)} dk)`,
-                )
-                .join(" · ")}
-            </p>
-          )}
-          <p className="font-mono text-[10px] text-muted">
-            SHA-256: {event.integrity_sha256.slice(0, 24)}...
-          </p>
-        </div>
-      )}
+      {open && hasDetails && <EventDetails event={event} names={lookup} />}
     </li>
   );
 }

@@ -7,4 +7,5 @@
 - Güvenlik & Kalite: CSP + Permissions-Policy, bellek sınırlı rate-limit, CORS/WS allowlist, prompt-injection & sır maskeleme, `pip-audit`/`npm audit` 0 yüksek risk
 - Demo çalıştırma: `make dev` ile UI üzerinden veya `python backend/scripts/run_guided_demo.py` ile %100 çevrimdışı
 - Son düzeltme (`fix/station-name-location`): koridor gerçek O-4/D-750 güzergâhında; istasyon, araç ve rota bu çizgiyi izler. Kaynak `simulator/corridor_geo.py`, harita kopyası `frontend/src/lib/corridor-path.ts`
-- Açık riskler: Bolu demosu konumu/gerekçesi, demoda çift replan, grafik–karar uyumsuzluğu
+- Arayüz (`feat/ui-polish`): sekmeli panel (`use-dashboard.ts`), istasyon listesi, yolculuk özeti, otomatik yeniden bağlanma; ortak stiller `tokens.css`, metin sadeleştirme `lib/labels.ts`
+- Açık riskler: Bolu demosu konumu/gerekçesi; `route_plan` öneriden bağımsız hesaplanır (arayüzde ayrı plan olarak gösterilir)

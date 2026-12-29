@@ -133,23 +133,19 @@ describe("Faz 9 Rehberli Demo Paneli, Zod Doğrulaması ve Erişilebilirlik", ()
       />,
     );
 
-    expect(screen.getByText(/1\. Normal Koridor Seyri/i)).toBeInTheDocument();
-    expect(
-      screen.getByText(/2\. Bolu Dağı Kritik Batarya \(%14 SoC\)/i),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/3\. Hedef İstasyon Arızası & Anlık Replan/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Normal Seyir/i)).toBeInTheDocument();
+    expect(screen.getByText(/Bolu Dağı'nda Kritik Batarya/i)).toBeInTheDocument();
+    expect(screen.getByText(/İstasyon Arızası/i)).toBeInTheDocument();
 
     fireEvent.click(
       screen.getByRole("button", {
-        name: /3\. Hedef İstasyon Arızası & Anlık Replan rehberli demo senaryosunu başlat/i,
+        name: /İstasyon Arızası senaryosunu başlat/i,
       }),
     );
 
     await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
     expect(screen.getByRole("status")).toHaveTextContent(/tamamlandı/i);
-    expect(screen.getByText(/Adım 4 \(replan\):/i)).toBeInTheDocument();
+    expect(screen.getByText(/4\. Yeniden planlama:/i)).toBeInTheDocument();
   });
 
   it("DEMO_MODE kapalıyken gizlenir, API hatasında role=alert gösterir ve skip-link içerir", async () => {
@@ -165,7 +161,7 @@ describe("Faz 9 Rehberli Demo Paneli, Zod Doğrulaması ve Erişilebilirlik", ()
     render(<GuidedDemoPanel demoMode={true} />);
     fireEvent.click(
       screen.getByRole("button", {
-        name: /1\. Normal Koridor Seyri rehberli demo senaryosunu başlat/i,
+        name: /Normal Seyir senaryosunu başlat/i,
       }),
     );
     await waitFor(() =>

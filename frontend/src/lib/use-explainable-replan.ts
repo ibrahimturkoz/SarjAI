@@ -3,8 +3,8 @@ import {
   detectLiveAnomaly,
   mapRecommendToPlan,
   mapReplanToPlan,
-  postAgentRecommend,
-  postAgentReplan,
+  recommendFor,
+  replanFor,
   toPreviousPlanSnapshot,
   type ActiveExplainPlan,
 } from "./agent-client";
@@ -14,14 +14,23 @@ import type {
   AgentReplanResponse,
 } from "./agent-schemas";
 import type { RoutingStrategy, Station, Vehicle } from "./schemas";
+import { elapsedSince, usePlanRunner, type PlanUiState } from "./use-plan-runner";
 
-export type PlanUiState = "idle" | "loading" | "ready" | "error";
+export type { PlanUiState };
 
 export interface UseExplainableReplanOptions {
   vehicles: Vehicle[];
   stations: Station[];
   selectedVehicleId: string | null;
   autoInitialize: boolean;
+}
+
+export interface GuidedOutcomeParams {
+  vehicle: Vehicle;
+  stations: Station[];
+  initialRecommendation: AgentRecommendResponse;
+  replanResult: AgentReplanResponse | null;
+  latencyMs: number;
 }
 
 export interface ExplainableReplanController {
@@ -34,13 +43,10 @@ export interface ExplainableReplanController {
   selectStrategy: (next: RoutingStrategy) => Promise<void>;
   requestManualReplan: () => Promise<void>;
   selectPlanVehicle: (vehicleId: string) => void;
-  applyGuidedOutcome: (params: {
-    vehicle: Vehicle;
-    stations: Station[];
-    initialRecommendation: AgentRecommendResponse;
-    replanResult: AgentReplanResponse | null;
-    latencyMs: number;
-  }) => void;
+  applyGuidedOutcome: (params: GuidedOutcomeParams) => void;
+  /** Demo veya sıfırlama sürerken ara güncellemelerin planı tetiklemesini önler. */
+  setSuspended: (suspended: boolean) => void;
+  resetPlan: () => void;
 }
 
 export function useExplainableReplan({
@@ -51,115 +57,68 @@ export function useExplainableReplan({
 }: UseExplainableReplanOptions): ExplainableReplanController {
   const [internalVehicleId, setInternalVehicleId] = useState<string>("");
   const [strategy, setStrategy] = useState<RoutingStrategy>("fastest");
-  const [planState, setPlanState] = useState<PlanUiState>("idle");
-  const [activePlan, setActivePlan] = useState<ActiveExplainPlan | null>(null);
-  const [anomalyAlert, setAnomalyAlert] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  const inFlightRef = useRef<boolean>(false);
+  const [suspended, setSuspendedState] = useState<boolean>(false);
+  const suspendedRef = useRef<boolean>(false);
   const handledSignatureRef = useRef<string>("");
+  const { planState, activePlan, anomalyAlert, errorMessage, isBusy, run, replace } =
+    usePlanRunner();
 
   const activeVehicleId =
     selectedVehicleId ?? (internalVehicleId || (vehicles[0]?.id ?? ""));
 
+  const setSuspended = useCallback((next: boolean): void => {
+    suspendedRef.current = next;
+    setSuspendedState(next);
+  }, []);
+
   const runInitialPlan = useCallback(
     async (vehId: string, strat: RoutingStrategy): Promise<void> => {
       const veh = vehicles.find((v) => v.id === vehId);
-      if (!veh || inFlightRef.current) return;
-      inFlightRef.current = true;
-      setPlanState("loading");
-      setErrorMessage(null);
-      const t0 = performance.now();
-      try {
-        const res = await postAgentRecommend({
-          vehicle_id: veh.id,
-          strategy: strat,
-          event_type: "manual_replan",
-          weather_condition: "clear",
-          hour_of_day: 14,
-          is_weekend: false,
-          max_alternatives: 5,
-          excluded_station_ids: [],
-        });
-        const elapsed = Math.max(1, Math.round(performance.now() - t0));
-        setActivePlan(mapRecommendToPlan(res, veh, stations, elapsed));
-        setPlanState("ready");
-      } catch (err) {
-        setErrorMessage(err instanceof Error ? err.message : "Öneri hesaplanamadı");
-        setPlanState("error");
-      } finally {
-        inFlightRef.current = false;
-      }
+      if (!veh) return;
+      await run(async (t0) => {
+        const res = await recommendFor(veh.id, strat);
+        return {
+          plan: mapRecommendToPlan(res, veh, stations, elapsedSince(t0)),
+          alert: null,
+        };
+      }, "Öneri hesaplanamadı");
     },
-    [vehicles, stations],
+    [vehicles, stations, run],
   );
 
   const executeReplan = useCallback(
     async (
-      nextStrategy: RoutingStrategy,
+      next: RoutingStrategy,
       eventType: AgentEventType,
-      isAutoAnomaly: boolean,
+      auto: boolean,
     ): Promise<void> => {
       const veh = vehicles.find((v) => v.id === activeVehicleId);
-      if (!veh || inFlightRef.current) return;
-      inFlightRef.current = true;
-      setPlanState("loading");
-      setErrorMessage(null);
-      const prevSnap =
-        activePlan && activePlan.vehicleId === veh.id
+      if (!veh) return;
+      const prev =
+        activePlan?.vehicleId === veh.id
           ? toPreviousPlanSnapshot(activePlan, veh, stations)
           : null;
-      const t0 = performance.now();
-      try {
-        const res = await postAgentReplan({
-          vehicle_id: veh.id,
-          strategy: nextStrategy,
-          event_type: eventType,
-          previous_plan: prevSnap,
-          weather_condition: "clear",
-          hour_of_day: 14,
-          is_weekend: false,
-          max_alternatives: 5,
-          excluded_station_ids: [],
-          force_replan: true,
-        });
-        const elapsed = Math.max(1, Math.round(performance.now() - t0));
-        const nextPlan = mapReplanToPlan(
-          res,
-          veh,
-          stations,
-          prevSnap?.station_id ?? null,
-          elapsed,
-        );
-        setActivePlan(nextPlan);
-        setPlanState("ready");
-        if (isAutoAnomaly) {
-          setAnomalyAlert(
-            `Anomali algılandı: ${res.trigger.explanation} (${elapsed} ms içinde yeniden planlandı)`,
-          );
-        }
-      } catch (err) {
-        setErrorMessage(
-          err instanceof Error ? err.message : "Yeniden planlama başarısız",
-        );
-        setPlanState("error");
-      } finally {
-        inFlightRef.current = false;
-      }
+      await run(async (t0) => {
+        const res = await replanFor(veh.id, next, eventType, prev);
+        const ms = elapsedSince(t0);
+        return {
+          plan: mapReplanToPlan(res, veh, stations, prev?.station_id ?? null, ms),
+          alert: auto ? `Anomali algılandı, rota ${ms} ms içinde yenilendi.` : null,
+        };
+      }, "Yeniden planlama başarısız");
     },
-    [activePlan, activeVehicleId, stations, vehicles],
+    [activePlan, activeVehicleId, stations, vehicles, run],
   );
 
   useEffect(() => {
-    if (!autoInitialize || !activeVehicleId || stations.length < 3) return;
-    if (
-      planState === "idle" ||
-      (activePlan && activePlan.vehicleId !== activeVehicleId)
-    ) {
+    if (!autoInitialize || suspended || !activeVehicleId || stations.length < 3) return;
+    const switched = activePlan !== null && activePlan.vehicleId !== activeVehicleId;
+    if (planState === "idle" || (switched && planState === "ready")) {
       void runInitialPlan(activeVehicleId, strategy);
     }
   }, [
     autoInitialize,
+    suspended,
     activeVehicleId,
     stations.length,
     planState,
@@ -169,91 +128,81 @@ export function useExplainableReplan({
   ]);
 
   useEffect(() => {
-    if (!activePlan || planState !== "ready" || inFlightRef.current) return;
+    if (!activePlan || planState !== "ready" || suspended || isBusy()) return;
+    if (suspendedRef.current || activePlan.vehicleId !== activeVehicleId) return;
     const veh = vehicles.find((v) => v.id === activePlan.vehicleId);
     const anomaly = detectLiveAnomaly(activePlan, veh, stations);
     if (!anomaly || handledSignatureRef.current === anomaly.signature) return;
     handledSignatureRef.current = anomaly.signature;
     void executeReplan(strategy, anomaly.eventType, true);
-  }, [activePlan, planState, vehicles, stations, strategy, executeReplan]);
+  }, [
+    activePlan,
+    activeVehicleId,
+    planState,
+    suspended,
+    isBusy,
+    vehicles,
+    stations,
+    strategy,
+    executeReplan,
+  ]);
 
-  const selectStrategy = useCallback(
-    async (next: RoutingStrategy): Promise<void> => {
-      setStrategy(next);
-      setAnomalyAlert(null);
-      if (activePlan) {
-        await executeReplan(next, "manual_replan", false);
-      } else if (activeVehicleId) {
-        await runInitialPlan(activeVehicleId, next);
-      }
-    },
-    [activePlan, activeVehicleId, executeReplan, runInitialPlan],
-  );
+  const selectStrategy = async (next: RoutingStrategy): Promise<void> => {
+    setStrategy(next);
+    if (activePlan) await executeReplan(next, "manual_replan", false);
+    else if (activeVehicleId) await runInitialPlan(activeVehicleId, next);
+  };
 
-  const requestManualReplan = useCallback(async (): Promise<void> => {
-    setAnomalyAlert(null);
+  const requestManualReplan = async (): Promise<void> => {
+    if (activePlan && activePlan.vehicleId !== activeVehicleId) {
+      await runInitialPlan(activeVehicleId, strategy);
+      return;
+    }
     await executeReplan(strategy, "manual_replan", false);
-  }, [executeReplan, strategy]);
+  };
 
-  const selectPlanVehicle = useCallback(
-    (vehId: string): void => {
-      setInternalVehicleId(vehId);
-      setAnomalyAlert(null);
-      if (autoInitialize) {
-        void runInitialPlan(vehId, strategy);
-      }
-    },
-    [autoInitialize, runInitialPlan, strategy],
-  );
+  const selectPlanVehicle = (vehId: string): void => {
+    setInternalVehicleId(vehId);
+    if (autoInitialize && vehId !== activePlan?.vehicleId) {
+      replace(null);
+      void runInitialPlan(vehId, strategy);
+    }
+  };
+
+  const resetPlan = useCallback((): void => {
+    handledSignatureRef.current = "";
+    replace(null);
+  }, [replace]);
 
   const applyGuidedOutcome = useCallback(
     ({
       vehicle,
-      stations: nextStations,
+      stations: snap,
       initialRecommendation,
       replanResult,
       latencyMs,
-    }: {
-      vehicle: Vehicle;
-      stations: Station[];
-      initialRecommendation: AgentRecommendResponse;
-      replanResult: AgentReplanResponse | null;
-      latencyMs: number;
-    }): void => {
+    }: GuidedOutcomeParams): void => {
+      const plan = replanResult
+        ? mapReplanToPlan(
+            replanResult,
+            vehicle,
+            snap,
+            initialRecommendation.recommendation.recommended_station_id,
+            latencyMs,
+          )
+        : mapRecommendToPlan(initialRecommendation, vehicle, snap, latencyMs);
+      handledSignatureRef.current =
+        detectLiveAnomaly(plan, vehicle, snap)?.signature ?? "";
       setInternalVehicleId(vehicle.id);
-      setErrorMessage(null);
-      if (replanResult) {
-        const prevStId = initialRecommendation.recommendation.recommended_station_id;
-        const nextPlan = mapReplanToPlan(
-          replanResult,
-          vehicle,
-          nextStations,
-          prevStId,
-          latencyMs,
-        );
-        setStrategy(replanResult.strategy);
-        setActivePlan(nextPlan);
-        setPlanState("ready");
-        setAnomalyAlert(
-          `Rehberli Demo: ${replanResult.trigger.explanation} (${Math.round(latencyMs)} ms)`,
-        );
-        const anomaly = detectLiveAnomaly(nextPlan, vehicle, nextStations);
-        handledSignatureRef.current = anomaly?.signature ?? "";
-      } else {
-        const nextPlan = mapRecommendToPlan(
-          initialRecommendation,
-          vehicle,
-          nextStations,
-          latencyMs,
-        );
-        setStrategy(initialRecommendation.strategy);
-        setActivePlan(nextPlan);
-        setPlanState("ready");
-        setAnomalyAlert(null);
-        handledSignatureRef.current = "";
-      }
+      setStrategy(plan.strategy);
+      replace({
+        plan,
+        alert: replanResult
+          ? `Senaryo uygulandı, rota ${latencyMs} ms içinde yenilendi.`
+          : null,
+      });
     },
-    [],
+    [replace],
   );
 
   return {
@@ -267,5 +216,7 @@ export function useExplainableReplan({
     requestManualReplan,
     selectPlanVehicle,
     applyGuidedOutcome,
+    setSuspended,
+    resetPlan,
   };
 }

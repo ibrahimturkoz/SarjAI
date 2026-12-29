@@ -51,7 +51,7 @@ const LON_KM = 84.65;
 const SNAP_KM = 15;
 
 /** Noktanın koridor üzerindeki kesirli indeksini döndürür; uzaktaysa null. */
-function positionOnCorridor([lat, lon]: LatLon): number | null {
+export function positionOnCorridor([lat, lon]: LatLon): number | null {
   let bestDist = SNAP_KM;
   let bestPos: number | null = null;
   for (let i = 0; i < CORRIDOR_LINE.length - 1; i++) {

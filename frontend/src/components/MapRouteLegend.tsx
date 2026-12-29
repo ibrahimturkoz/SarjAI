@@ -1,4 +1,7 @@
-import type { RouteWaypoint, Station } from "../lib/schemas";
+import { Car, History, Star } from "lucide-react";
+import type { OperationalStatus, RouteWaypoint, Station } from "../lib/schemas";
+import { STATUS_LABELS } from "../lib/labels";
+import { STATUS_META } from "./StatusBadge";
 
 export interface MapRouteLegendProps {
   activeWaypoints: RouteWaypoint[];
@@ -8,56 +11,80 @@ export interface MapRouteLegendProps {
   previousStationId: string | null;
 }
 
+const ITEM = "inline-flex items-center gap-1.5";
+
 export function MapRouteLegend({
   activeWaypoints,
   previousWaypoints,
   stations,
   recommendedStationId,
   previousStationId,
-}: MapRouteLegendProps): JSX.Element | null {
-  const recStation = stations.find((s) => s.id === recommendedStationId);
-  const prevStation =
-    previousStationId && previousStationId !== recommendedStationId
+}: MapRouteLegendProps): JSX.Element {
+  const rec = stations.find((s) => s.id === recommendedStationId);
+  const prev =
+    previousStationId !== recommendedStationId
       ? stations.find((s) => s.id === previousStationId)
       : undefined;
-
-  if (activeWaypoints.length < 2 && previousWaypoints.length < 2 && !recStation) {
-    return null;
-  }
 
   return (
     <div
       aria-label="Harita rota ve durak göstergesi"
-      className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-panel px-3.5 py-2 text-xs font-semibold dark:border-slate-800"
+      className="space-y-2 px-4 py-3 text-xs text-muted"
     >
-      {activeWaypoints.length >= 2 && (
-        <span className="inline-flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300">
-          <span
+      {(rec || activeWaypoints.length >= 2) && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-medium text-ink">
+          {activeWaypoints.length >= 2 && (
+            <span className={ITEM}>
+              <span aria-hidden="true" className="h-1 w-5 rounded bg-emerald-600" />
+              Önerilen rota
+            </span>
+          )}
+          {previousWaypoints.length >= 2 && (
+            <span className={ITEM}>
+              <span
+                aria-hidden="true"
+                className="w-5 border-t-2 border-dashed border-amber-600"
+              />
+              Önceki rota (kesikli)
+            </span>
+          )}
+          {rec && (
+            <span className={ITEM}>
+              <Star
+                className="h-3.5 w-3.5 fill-emerald-600 text-emerald-600"
+                aria-hidden="true"
+              />
+              {rec.name}
+            </span>
+          )}
+          {prev && (
+            <span className={ITEM}>
+              <History className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+              Önceki durak: {prev.name}
+            </span>
+          )}
+        </div>
+      )}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+        <span className={ITEM}>
+          <Car
+            className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400"
             aria-hidden="true"
-            className="inline-block h-1 w-5 rounded bg-emerald-600"
           />
-          <span>✓ Yeni Önerilen Rota (Düz Çizgi)</span>
+          Araç
         </span>
-      )}
-      {previousWaypoints.length >= 2 && (
-        <span className="inline-flex items-center gap-1.5 text-amber-800 dark:text-amber-300">
-          <span
-            aria-hidden="true"
-            className="inline-block w-5 border-t-2 border-dashed border-amber-600"
-          />
-          <span>⚠ Eski Rota (Kesikli Uyarı Çizgisi)</span>
-        </span>
-      )}
-      {recStation && (
-        <span className="text-emerald-900 dark:text-emerald-200">
-          ★ Seçili Şarj Durağı: {recStation.name}
-        </span>
-      )}
-      {prevStation && (
-        <span className="text-amber-900 dark:text-amber-200">
-          ✕ Önceki Durak: {prevStation.name}
-        </span>
-      )}
+        {(Object.keys(STATUS_META) as OperationalStatus[]).map((status) => {
+          const { Icon, tone } = STATUS_META[status];
+          return (
+            <span key={status} className={ITEM}>
+              <span className={`rounded-full border p-0.5 ${tone}`}>
+                <Icon className="h-3 w-3" aria-hidden="true" />
+              </span>
+              {STATUS_LABELS[status]}
+            </span>
+          );
+        })}
+      </div>
     </div>
   );
 }
