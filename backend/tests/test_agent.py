@@ -230,7 +230,7 @@ def test_invalid_llm_output_or_timeout_falls_back_cleanly(
 def test_agent_recommend_http_endpoint_and_rate_limit() -> None:
     settings = Settings(demo_mode=True, llm_enabled=False, rate_limit_per_min=2)
     client = TestClient(create_app(settings))
-    assert client.get("/api/health").json()["phase"] == "8-audit-replay"
+    assert client.get("/api/health").json()["phase"] == "9-hardening-demo"
 
     ok = client.post(
         "/api/agent/recommend",

@@ -6,4 +6,5 @@
 - Biten fazlar: Faz 0 (`v0.1.0`)..Faz 8 (`v0.9.0`), Faz 9 (`v1.0.0` — 3 Tek-Tık Rehberli Demo, E2E/Yük & Güvenlik Sertleştirmesi)
 - Güvenlik & Kalite: CSP + Permissions-Policy, bellek sınırlı rate-limit, CORS/WS allowlist, prompt-injection & sır maskeleme, `pip-audit`/`npm audit` 0 yüksek risk
 - Demo çalıştırma: `make dev` ile UI üzerinden veya `python backend/scripts/run_guided_demo.py` ile %100 çevrimdışı
-- Açık riskler: Yok — proje `v1.0.0` teslim kriterlerini eksiksiz karşılıyor
+- Son düzeltme (`fix/station-name-location`): koridor gerçek O-4/D-750 güzergâhında; istasyon, araç ve rota bu çizgiyi izler. Kaynak `simulator/corridor_geo.py`, harita kopyası `frontend/src/lib/corridor-path.ts`
+- Açık riskler: Bolu demosu konumu/gerekçesi, demoda çift replan, grafik–karar uyumsuzluğu

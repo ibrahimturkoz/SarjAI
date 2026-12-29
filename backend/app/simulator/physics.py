@@ -3,9 +3,11 @@
 import math
 
 from app.schemas.vehicle import Vehicle
+from app.simulator.corridor_geo import point_at_km, project_to_path
 from app.simulator.rng import SimulationRng
 
 EARTH_RADIUS_KM = 6371.0
+CORRIDOR_SNAP_KM = 5.0
 
 
 def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -40,6 +42,34 @@ def _next_cruise_speed(current_speed: float, rng: SimulationRng) -> float:
     return round(max(20.0, min(140.0, jittered)), 2)
 
 
+def _remaining_route(vehicle: Vehicle) -> tuple[float, tuple[float, float] | None]:
+    """Kalan mesafeyi ve araç koridordaysa (başlangıç km, hedef km) aralığını döndürür."""
+    direct_km = haversine_km(
+        vehicle.lat, vehicle.lon, vehicle.destination_lat, vehicle.destination_lon
+    )
+    if direct_km <= 0.01:
+        return direct_km, None
+    start = project_to_path(vehicle.lat, vehicle.lon)
+    end = project_to_path(vehicle.destination_lat, vehicle.destination_lon)
+    road_km = abs(end.km - start.km)
+    if max(start.offset_km, end.offset_km) > CORRIDOR_SNAP_KM or road_km <= 0.05:
+        return direct_km, None
+    return road_km, (start.km, end.km)
+
+
+def _advance(
+    vehicle: Vehicle, span: tuple[float, float] | None, ratio: float
+) -> tuple[float, float]:
+    if ratio >= 1.0:
+        return vehicle.destination_lat, vehicle.destination_lon
+    if span is not None:
+        return point_at_km(span[0] + (span[1] - span[0]) * ratio)
+    return (
+        round(vehicle.lat + (vehicle.destination_lat - vehicle.lat) * ratio, 6),
+        round(vehicle.lon + (vehicle.destination_lon - vehicle.lon) * ratio, 6),
+    )
+
+
 def step_vehicle(
     vehicle: Vehicle,
     rng: SimulationRng,
@@ -53,12 +83,7 @@ def step_vehicle(
     if vehicle.battery_soc <= 0.0:
         return vehicle.model_copy(update={"speed_kmh": 0.0, "battery_soc": 0.0})
 
-    remaining_km = haversine_km(
-        vehicle.lat,
-        vehicle.lon,
-        vehicle.destination_lat,
-        vehicle.destination_lon,
-    )
+    remaining_km, span = _remaining_route(vehicle)
     if remaining_km <= 0.01:
         return vehicle.model_copy(
             update={
@@ -81,8 +106,7 @@ def step_vehicle(
     soc_drop = (energy_kwh / vehicle.battery_capacity_kwh) * 100.0
     new_soc = round(max(0.0, vehicle.battery_soc - soc_drop), 4)
 
-    new_lat = round(vehicle.lat + (vehicle.destination_lat - vehicle.lat) * ratio, 6)
-    new_lon = round(vehicle.lon + (vehicle.destination_lon - vehicle.lon) * ratio, 6)
+    new_lat, new_lon = _advance(vehicle, span, ratio)
     final_speed = 0.0 if (ratio >= 1.0 or new_soc <= 0.0) else cruise_speed
 
     return vehicle.model_copy(

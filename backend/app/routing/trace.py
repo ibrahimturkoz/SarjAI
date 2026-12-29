@@ -1,12 +1,13 @@
 """Seçilen koridor şarj planı için segment bazlı SoC izi ve harita noktası üretimi."""
 
-from app.routing.corridor import CorridorSegment
+from app.routing.corridor import TOTAL_CORRIDOR_KM, CorridorSegment
 from app.routing.scoring import CorridorEnergyTable
 from app.schemas.routing import (
     ChargingStopPlan,
     CorridorSegmentTrace,
     RouteWaypoint,
 )
+from app.simulator.corridor_geo import CORRIDOR_PATH
 
 StopMark = tuple[float, float, float, float]
 
@@ -84,7 +85,7 @@ def trace_corridor_segments(
 
 
 def build_route_waypoints(
-    segments: tuple[CorridorSegment, ...],
+    reverse: bool,
     origin_r_km: float,
     dest_r_km: float,
     origin_coords: tuple[float, float],
@@ -98,11 +99,11 @@ def build_route_waypoints(
         (origin_r_km, 0, RouteWaypoint(lat=o_lat, lon=o_lon, label="Başlangıç", kind="origin")),
         (dest_r_km, 3, RouteWaypoint(lat=d_lat, lon=d_lon, label="Varış", kind="destination")),
     ]
-    for seg in segments:
-        if origin_r_km + 1.0 < seg.end_km < dest_r_km - 1.0:
-            label = seg.name.split(" – ")[-1]
-            wp = RouteWaypoint(lat=seg.end_lat, lon=seg.end_lon, label=label, kind="corridor")
-            events.append((seg.end_km, 1, wp))
+    for pt in CORRIDOR_PATH:
+        r_km = TOTAL_CORRIDOR_KM - pt.km if reverse else pt.km
+        if origin_r_km + 1.0 < r_km < dest_r_km - 1.0:
+            wp = RouteWaypoint(lat=pt.lat, lon=pt.lon, label=pt.label, kind="corridor")
+            events.append((r_km, 1, wp))
     for r_km, stop in stops_with_r_km:
         label = f"{stop.station_name} (%{stop.exit_soc_pct:.0f})"
         wp = RouteWaypoint(lat=stop.lat, lon=stop.lon, label=label, kind="charging_stop")

@@ -5,6 +5,7 @@ import time
 
 import pytest
 
+from app.routing.corridor import CORRIDOR_SEGMENTS, project_to_corridor
 from app.schemas import (
     Connector,
     ConnectorType,
@@ -183,6 +184,22 @@ def test_scenario_triggers_and_error_handling() -> None:
         build_stations(SimulationRng(1), count=0)
     with pytest.raises(ValueError, match="at least 1"):
         build_vehicles(SimulationRng(1), count=0)
+
+
+@pytest.mark.parametrize("seed", [1, 7, 42, 99])
+def test_station_names_match_corridor_location(seed: int) -> None:
+    stations = build_stations(SimulationRng(seed), count=50)
+
+    for station in stations:
+        hub = station.name.split(" Şarj #")[0]
+        km = project_to_corridor(station.lat, station.lon).corridor_km
+        nearby_hubs = {
+            name
+            for seg in CORRIDOR_SEGMENTS
+            if seg.start_km <= km <= seg.end_km
+            for name in seg.name.split(" – ")
+        }
+        assert hub in nearby_hubs, f"{station.name} at {km} km"
 
 
 def test_50_stations_5_vehicles_cpu_budget() -> None:
