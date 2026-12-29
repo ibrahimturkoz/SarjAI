@@ -4,7 +4,7 @@ import type { CorridorElevationPoint } from "./telemetry-schemas";
 
 export const SVG_W = 620;
 export const SVG_H = 240;
-export const SVG_PAD = { left: 48, right: 48, top: 26, bottom: 36 } as const;
+export const SVG_PAD = { left: 56, right: 60, top: 26, bottom: 32 } as const;
 
 export interface CcCvChartProjection {
   powerPath: string;
@@ -49,18 +49,19 @@ function selectCcCvMilestones(
 ): ChargingCurvePoint[] {
   const lastSoc = points[points.length - 1].soc_pct;
   const targets = [minSoc, 55, TAPER_KNEE_SOC, lastSoc];
-  return targets
-    .filter((t, idx) => t >= minSoc - 0.5 && targets.indexOf(t) === idx)
+  const picked = targets
+    .filter((t) => t >= minSoc - 0.5 && t <= lastSoc)
     .map((t) =>
       points.reduce((b, p) =>
         Math.abs(p.soc_pct - t) < Math.abs(b.soc_pct - t) ? p : b,
       ),
     );
+  return [...new Set(picked)];
 }
 
 export function projectCcCvGeometry(points: ChargingCurvePoint[]): CcCvChartProjection {
   const minSoc = Math.min(...points.map((p) => p.soc_pct));
-  const maxSoc = Math.max(90, ...points.map((p) => p.soc_pct));
+  const maxSoc = Math.max(...points.map((p) => p.soc_pct));
   const maxKw = Math.max(
     50,
     Math.ceil(Math.max(...points.map((p) => p.power_kw)) / 20) * 20,
@@ -189,6 +190,6 @@ export function formatCorridorSummaryLabel(
               `${s.stationName} (${s.km.toFixed(0)}. km: %${s.fromSoc.toFixed(0)}→%${s.toSoc.toFixed(0)})`,
           )
           .join(", ")
-      : "duraksız tek şarjla geçiş";
-  return `Koridor batarya SoC ve rakım profili (${strategy}): ${proj.minKm.toFixed(0)}-${proj.maxKm.toFixed(0)} km aralığında en yüksek rakım ${peakElevationM.toFixed(0)} m (${proj.peakSegment}), en düşük batarya %${minSocPct.toFixed(0)} SoC, şarj sıçramaları: ${stopSummary}.`;
+      : "yok";
+  return `Yol boyunca batarya ve rakım profili (${strategy}): ${proj.minKm.toFixed(0)}–${proj.maxKm.toFixed(0)} km arasında en yüksek rakım ${peakElevationM.toFixed(0)} m (${proj.peakSegment}), en düşük batarya %${minSocPct.toFixed(0)}. Şarj durakları: ${stopSummary}.`;
 }

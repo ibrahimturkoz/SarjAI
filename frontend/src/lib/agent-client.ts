@@ -95,6 +95,52 @@ export function mapReplanToPlan(
   };
 }
 
+const REQUEST_DEFAULTS = {
+  weather_condition: "clear",
+  hour_of_day: 14,
+  is_weekend: false,
+  max_alternatives: 5,
+  excluded_station_ids: [],
+} as const;
+
+export function recommendFor(
+  vehicleId: string,
+  strategy: RoutingStrategy,
+): Promise<AgentRecommendResponse> {
+  return postAgentRecommend({
+    ...REQUEST_DEFAULTS,
+    excluded_station_ids: [],
+    vehicle_id: vehicleId,
+    strategy,
+    event_type: "manual_replan",
+  });
+}
+
+export function replanFor(
+  vehicleId: string,
+  strategy: RoutingStrategy,
+  eventType: AgentEventType,
+  previous: PreviousPlanSnapshot | null,
+): Promise<AgentReplanResponse> {
+  return postAgentReplan({
+    ...REQUEST_DEFAULTS,
+    excluded_station_ids: [],
+    vehicle_id: vehicleId,
+    strategy,
+    event_type: eventType,
+    previous_plan: previous,
+    force_replan: true,
+  });
+}
+
+export function findWinner(plan: ActiveExplainPlan): ScoredStation {
+  return (
+    plan.scoredCandidates.find(
+      (c) => c.station_id === plan.recommendation.recommended_station_id,
+    ) ?? plan.scoredCandidates[0]
+  );
+}
+
 export async function postAgentRecommend(
   input: AgentRecommendRequest,
 ): Promise<AgentRecommendResponse> {
@@ -154,10 +200,7 @@ export function toPreviousPlanSnapshot(
   vehicle: Vehicle | undefined,
   stations: Station[],
 ): PreviousPlanSnapshot {
-  const winner =
-    plan.scoredCandidates.find(
-      (c) => c.station_id === plan.recommendation.recommended_station_id,
-    ) ?? plan.scoredCandidates[0];
+  const winner = findWinner(plan);
   const targetStation = stations.find((s) => s.id === winner.station_id);
   const waypoints =
     plan.routePlan && plan.routePlan.waypoints.length >= 2

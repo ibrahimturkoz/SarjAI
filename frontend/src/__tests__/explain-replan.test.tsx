@@ -66,17 +66,17 @@ describe("Faz 6 Strateji Seçici, Kademeli XAI Paneli ve Canlı Replan", () => {
     );
 
     expect(
-      screen.getByText(/Önerilen Şarj Durağı: Düzce Otoyol Şarj #2/i),
+      screen.getByRole("heading", { name: /Düzce Otoyol Şarj #2/i }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/Yeniden Planlama Gerekçesi: Hedef İstasyon Arızası/i),
     ).toBeInTheDocument();
 
     const tableToggle = screen.getByRole("button", {
-      name: /2\. Katman: Alternatif Puan Tablosu/i,
+      name: /Alternatif istasyonlar/i,
     });
     const stepsToggle = screen.getByRole("button", {
-      name: /3\. Katman: Düşünme Zinciri Adımları/i,
+      name: /Karar adımları/i,
     });
     expect(tableToggle).toHaveAttribute("aria-expanded", "false");
     expect(stepsToggle).toHaveAttribute("aria-expanded", "false");
@@ -119,7 +119,7 @@ describe("Faz 6 Strateji Seçici, Kademeli XAI Paneli ve Canlı Replan", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(/Önerilen Şarj Durağı: Sapanca Hızlı Şarj #1/i),
+        screen.getByRole("heading", { name: /Sapanca Hızlı Şarj #1/i }),
       ).toBeInTheDocument();
     });
 
@@ -143,13 +143,11 @@ describe("Faz 6 Strateji Seçici, Kademeli XAI Paneli ve Canlı Replan", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(/Önerilen Şarj Durağı: Düzce Otoyol Şarj #2/i),
+        screen.getByRole("heading", { name: /Düzce Otoyol Şarj #2/i }),
       ).toBeInTheDocument();
     });
     expect(screen.getByRole("status")).toHaveTextContent(/Anomali algılandı/i);
-    expect(
-      await screen.findByText(/Yeni Önerilen Rota \(Düz Çizgi\)/i),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/Eski Rota \(Kesikli Uyarı Çizgisi\)/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Önerilen rota/i)).toBeInTheDocument();
+    expect(screen.getByText(/Önceki rota \(kesikli\)/i)).toBeInTheDocument();
   });
 });

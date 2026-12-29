@@ -1,17 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { clusterStations } from "../lib/clustering";
+import { Maximize2 } from "lucide-react";
 import { CORRIDOR_LINE, toRoutePath } from "../lib/corridor-path";
 import type { RouteWaypoint, Station, Vehicle } from "../lib/schemas";
-import {
-  STATUS_VISUAL,
-  clusterIcon,
-  clusterText,
-  escapeHtml,
-  stopIcon,
-  vehicleIcon,
-} from "./map-icons";
+import { stopIcon } from "./map-icons";
+import { stationSpecs, syncMarkers, vehicleSpecs, type MarkerStore } from "./map-markers";
+
+import type { MapFocus } from "../lib/use-dashboard";
 
 export interface LiveMapProps {
   stations: Station[];
@@ -21,8 +17,10 @@ export interface LiveMapProps {
   activeWaypoints?: RouteWaypoint[];
   recommendedStationId?: string | null;
   previousStationId?: string | null;
+  focus?: MapFocus | null;
 }
 
+const EMPTY: RouteWaypoint[] = [];
 const OFFLINE_FALLBACK_TILE =
   "data:image/svg+xml;utf8," +
   encodeURIComponent(
@@ -31,193 +29,174 @@ const OFFLINE_FALLBACK_TILE =
       '<path d="M0 128h256M128 0v256" stroke="#cbd5e1" stroke-width="1"/></svg>',
   );
 
-function renderClusterMarkers(
-  stations: Station[],
-  zoom: number,
-  map: L.Map,
-  group: L.LayerGroup,
-): void {
-  for (const cluster of clusterStations(stations, zoom)) {
-    const single = cluster.stations.length === 1 ? cluster.stations[0] : null;
-    const marker = L.marker([cluster.lat, cluster.lon], {
-      icon: clusterIcon(cluster, zoom),
-      title: single
-        ? `${single.name} · ${clusterText(cluster)}`
-        : `${cluster.stations.length} istasyon kümesi · ${clusterText(cluster)}`,
-    });
-    if (!single) {
-      marker.on("click", () =>
-        map.setView([cluster.lat, cluster.lon], Math.min(11, zoom + 2)),
-      );
-    } else {
-      const vis = STATUS_VISUAL[single.status];
-      marker.bindPopup(
-        `<strong>${escapeHtml(single.name)}</strong><br/>Durum: ${vis.glyph} ${vis.label}<br/>Kuyruk: ${single.queue_count} araç · ${single.price_per_kwh} TL/kWh`,
-      );
-    }
-    marker.addTo(group);
-  }
+function fitCorridor(map: L.Map): void {
+  map.fitBounds(L.latLngBounds(CORRIDOR_LINE), { padding: [30, 70] });
 }
 
-function renderVehicleMarkers(
-  vehicles: Vehicle[],
-  selectedId: string | null,
-  zoom: number,
-  group: L.LayerGroup,
-): void {
-  for (const vehicle of vehicles) {
-    const selected = vehicle.id === selectedId;
-    L.marker([vehicle.lat, vehicle.lon], {
-      icon: vehicleIcon(vehicle, selected, zoom),
-      title: `${vehicle.name} (%${Math.round(vehicle.battery_soc)})`,
-      zIndexOffset: selected ? 900 : 500,
-    })
-      .bindPopup(
-        `<strong>${escapeHtml(vehicle.name)}</strong><br/>Batarya: %${vehicle.battery_soc.toFixed(1)}<br/>Hız: ${vehicle.speed_kmh.toFixed(0)} km/sa`,
-      )
-      .addTo(group);
-  }
+/** Odaklanılan istasyonun penceresini, işareti oluşur oluşmaz açar. */
+function openPending(store: MarkerStore, pending: { current: string | null }): void {
+  const entry = pending.current ? store.get(pending.current) : undefined;
+  if (!entry) return;
+  pending.current = null;
+  entry.marker.openPopup();
 }
 
-function renderRouteOverlays(
-  previousWaypoints: RouteWaypoint[],
-  activeWaypoints: RouteWaypoint[],
-  stations: Station[],
-  recommendedStationId: string | null,
-  previousStationId: string | null,
+function createMap(el: HTMLDivElement): L.Map {
+  const map = L.map(el, { zoomSnap: 0.25, zoomControl: false, scrollWheelZoom: false });
+  L.control.zoom({ zoomInTitle: "Yakınlaştır", zoomOutTitle: "Uzaklaştır" }).addTo(map);
+  map.attributionControl.setPrefix(false);
+  fitCorridor(map);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap",
+    errorTileUrl: OFFLINE_FALLBACK_TILE,
+  }).addTo(map);
+  L.polyline(CORRIDOR_LINE, {
+    color: "#0284c7",
+    weight: 2.5,
+    dashArray: "4 6",
+    opacity: 0.55,
+    interactive: false,
+  }).addTo(map);
+  return map;
+}
+
+function drawRoute(
+  group: L.LayerGroup,
+  points: RouteWaypoint[],
+  previous: boolean,
+): void {
+  if (points.length < 2) return;
+  const path = toRoutePath(points);
+  L.polyline(path, {
+    color: previous ? "#d97706" : "#059669",
+    weight: previous ? 4 : 5,
+    dashArray: previous ? "8 8" : undefined,
+  })
+    .bindPopup(previous ? "⚠ Önceki rota" : "✓ Önerilen rota")
+    .addTo(group);
+}
+
+function drawStop(
   map: L.Map,
   group: L.LayerGroup,
+  st: Station | undefined,
+  previous: boolean,
 ): void {
-  if (previousWaypoints.length >= 2) {
-    L.polyline(toRoutePath(previousWaypoints), {
-      color: "#d97706",
-      weight: 4,
-      dashArray: "8 8",
-      opacity: 0.9,
-    })
-      .bindPopup("⚠ Eski Rota (Anomali / Yeniden Planlama Öncesi)")
-      .addTo(group);
-  }
-  if (activeWaypoints.length >= 2) {
-    L.polyline(toRoutePath(activeWaypoints), {
-      color: "#059669",
-      weight: 5,
-      opacity: 0.95,
-    })
-      .bindPopup("✓ Yeni Önerilen Rota")
-      .addTo(group);
-  }
-  if (previousStationId && previousStationId !== recommendedStationId) {
-    const prevSt = stations.find((s) => s.id === previousStationId);
-    if (prevSt) {
-      L.marker([prevSt.lat, prevSt.lon], {
-        icon: stopIcon(
-          map,
-          [prevSt.lat, prevSt.lon],
-          `⚠ Eski Durak: ${prevSt.name}`,
-          true,
-        ),
-        zIndexOffset: 950,
-      }).addTo(group);
-    }
-  }
-  if (recommendedStationId) {
-    const recSt = stations.find((s) => s.id === recommendedStationId);
-    if (recSt) {
-      L.marker([recSt.lat, recSt.lon], {
-        icon: stopIcon(
-          map,
-          [recSt.lat, recSt.lon],
-          `★ Önerilen Durak: ${recSt.name}`,
-          false,
-        ),
-        zIndexOffset: 1000,
-      }).addTo(group);
-    }
-  }
+  if (!st) return;
+  const at: L.LatLngTuple = [st.lat, st.lon];
+  const label = previous ? `⚠ Önceki: ${st.name}` : `★ ${st.name}`;
+  L.marker(at, {
+    icon: stopIcon(map, at, label, previous),
+    title: previous ? `Önceki durak: ${st.name}` : `Önerilen durak: ${st.name}`,
+    zIndexOffset: previous ? 950 : 1000,
+  }).addTo(group);
 }
 
 export default function LiveMap({
   stations,
   vehicles,
   selectedVehicleId,
-  previousWaypoints = [],
-  activeWaypoints = [],
+  previousWaypoints = EMPTY,
+  activeWaypoints = EMPTY,
   recommendedStationId = null,
   previousStationId = null,
+  focus = null,
 }: LiveMapProps): JSX.Element {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
-  const layerRef = useRef<L.LayerGroup | null>(null);
-  const focusedRef = useRef<string | null>(null);
+  const routeRef = useRef<L.LayerGroup | null>(null);
+  const markerRef = useRef<L.LayerGroup | null>(null);
+  const storeRef = useRef<MarkerStore>(new Map());
+  const pendingRef = useRef<string | null>(null);
   const [zoom, setZoom] = useState<number>(7);
 
   useEffect(() => {
-    if (!containerRef.current || mapRef.current) return;
-    const map = L.map(containerRef.current, { zoomSnap: 0.25 });
-    map.fitBounds(L.latLngBounds(CORRIDOR_LINE), { padding: [30, 70] });
-    setZoom(map.getZoom());
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; OpenStreetMap",
-      errorTileUrl: OFFLINE_FALLBACK_TILE,
-    }).addTo(map);
-    L.polyline(CORRIDOR_LINE, {
-      color: "#0284c7",
-      weight: 2.5,
-      dashArray: "4 6",
-      opacity: 0.55,
-    }).addTo(map);
-    layerRef.current = L.layerGroup().addTo(map);
+    const el = containerRef.current;
+    if (!el) return;
+    const map = createMap(el);
+    const store = storeRef.current;
+    routeRef.current = L.layerGroup().addTo(map);
+    markerRef.current = L.layerGroup().addTo(map);
     map.on("zoomend", () => setZoom(map.getZoom()));
+    setZoom(map.getZoom());
     mapRef.current = map;
+    const observer =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(() => {
+            if (el.clientWidth > 0) map.invalidateSize();
+          });
+    observer?.observe(el);
     return () => {
+      observer?.disconnect();
       map.remove();
+      store.clear();
       mapRef.current = null;
-      layerRef.current = null;
     };
   }, []);
 
-  useEffect(() => {
-    if (!layerRef.current || !mapRef.current) return;
-    layerRef.current.clearLayers();
-    renderRouteOverlays(
-      previousWaypoints,
-      activeWaypoints,
-      stations,
-      recommendedStationId,
-      previousStationId,
-      mapRef.current,
-      layerRef.current,
-    );
-    renderClusterMarkers(stations, zoom, mapRef.current, layerRef.current);
-    renderVehicleMarkers(vehicles, selectedVehicleId, zoom, layerRef.current);
-  }, [
-    stations,
-    vehicles,
-    selectedVehicleId,
-    zoom,
-    previousWaypoints,
-    activeWaypoints,
-    recommendedStationId,
-    previousStationId,
-  ]);
+  const recStop = stations.find((s) => s.id === recommendedStationId);
+  const prevStop =
+    previousStationId !== recommendedStationId
+      ? stations.find((s) => s.id === previousStationId)
+      : undefined;
+  const stopsRef = useRef({ recStop, prevStop });
+  stopsRef.current = { recStop, prevStop };
+  const stopKey = `${recStop?.name}:${recStop?.lat}|${prevStop?.name}:${prevStop?.lat}`;
 
   useEffect(() => {
-    if (focusedRef.current === selectedVehicleId) return;
-    focusedRef.current = selectedVehicleId;
     const map = mapRef.current;
-    const target = vehicles.find((v) => v.id === selectedVehicleId);
-    if (map && target && !map.getBounds().pad(-0.1).contains([target.lat, target.lon])) {
-      map.panTo([target.lat, target.lon]);
-    }
-  }, [selectedVehicleId, vehicles]);
+    const group = routeRef.current;
+    if (!map || !group) return;
+    group.clearLayers();
+    drawRoute(group, activeWaypoints, false);
+    drawRoute(group, previousWaypoints, true);
+    drawStop(map, group, stopsRef.current.prevStop, true);
+    drawStop(map, group, stopsRef.current.recStop, false);
+  }, [previousWaypoints, activeWaypoints, stopKey, zoom]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !markerRef.current) return;
+    syncMarkers(
+      storeRef.current,
+      [
+        ...stationSpecs(stations, zoom, map),
+        ...vehicleSpecs(vehicles, selectedVehicleId, zoom),
+      ],
+      markerRef.current,
+    );
+    openPending(storeRef.current, pendingRef);
+  }, [stations, vehicles, selectedVehicleId, zoom]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !focus) return;
+    map.invalidateSize();
+    map.closePopup();
+    map.setView([focus.lat, focus.lon], 11, { animate: false });
+    pendingRef.current = focus.stationId ? `s:${focus.stationId}` : null;
+    openPending(storeRef.current, pendingRef);
+  }, [focus]);
 
   return (
-    <div
-      ref={containerRef}
-      role="region"
-      aria-label="İstanbul–Ankara şarj istasyonu ve araç canlı haritası"
-      className="h-[380px] w-full rounded-xl border border-slate-300 dark:border-slate-700"
-    />
+    <div className="relative h-full min-h-[360px] w-full">
+      <div
+        ref={containerRef}
+        role="region"
+        aria-label="İstanbul–Ankara şarj istasyonu ve araç canlı haritası"
+        className="live-map absolute inset-0"
+      />
+      <button
+        type="button"
+        onClick={() => {
+          if (mapRef.current) fitCorridor(mapRef.current);
+        }}
+        className="btn absolute right-3 top-3 z-10 shadow-md"
+      >
+        <Maximize2 className="h-4 w-4" aria-hidden="true" />
+        <span>Tüm güzergâh</span>
+      </button>
+    </div>
   );
 }

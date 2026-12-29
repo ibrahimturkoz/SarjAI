@@ -1,201 +1,183 @@
 import { Suspense, lazy } from "react";
-import { MapRouteLegend } from "../components/MapRouteLegend";
-import { StatusBadge } from "../components/StatusBadge";
+import { DashboardTabs, TabPanel } from "../components/DashboardTabs";
+import { MapPanel } from "../components/MapPanel";
+import { OverviewStats } from "../components/OverviewStats";
+import { SimulationControlBar } from "../components/SimulationControlBar";
+import { EmptyNotice, LoadingNotice } from "../components/ui";
 import { VehicleCard } from "../components/VehicleCard";
-import { buildFallbackWaypoints } from "../lib/agent-client";
-import type { LiveDashboardState } from "../lib/live-state";
-import type { Scenario, WsDeltaMessage, WsSnapshotMessage } from "../lib/schemas";
-import { useExplainableReplan } from "../lib/use-explainable-replan";
-import { AuditTimelinePanel } from "./AuditTimelinePanel";
+import {
+  useDashboard,
+  type DashboardController,
+  type DashboardReadyViewProps,
+} from "../lib/use-dashboard";
 import { GuidedDemoPanel } from "./GuidedDemoPanel";
 import { ScenarioPanel } from "./ScenarioPanel";
-import { TelemetryAnalyticsPanel } from "./TelemetryAnalyticsPanel";
-import { XaiExplainPanel } from "./XaiExplainPanel";
+import { StationListPanel } from "./StationListPanel";
+import { VehicleSelect, XaiExplainPanel } from "./XaiExplainPanel";
 
-const LazyLiveMap = lazy(() => import("../components/LiveMap"));
+export type { DashboardReadyViewProps };
 
-export interface DashboardReadyViewProps {
-  data: LiveDashboardState;
-  selectedVehicleId: string | null;
-  onSelectVehicle: (vehicleId: string) => void;
-  onTriggerScenario: (scenario: Scenario) => Promise<void>;
-  onApplyDelta?: (delta: WsDeltaMessage) => void;
-  onApplySnapshot?: (snapshot: WsSnapshotMessage) => void;
-  autoInitializePlan?: boolean;
+const LazyAnalytics = lazy(() =>
+  import("./TelemetryAnalyticsPanel").then((m) => ({
+    default: m.TelemetryAnalyticsPanel,
+  })),
+);
+const LazyAudit = lazy(() =>
+  import("./AuditTimelinePanel").then((m) => ({ default: m.AuditTimelinePanel })),
+);
+
+interface SectionProps {
+  view: DashboardReadyViewProps;
+  dash: DashboardController;
 }
 
-export function DashboardReadyView({
-  data,
-  selectedVehicleId,
-  onSelectVehicle,
-  onTriggerScenario,
-  onApplyDelta,
-  onApplySnapshot,
-  autoInitializePlan = false,
-}: DashboardReadyViewProps): JSX.Element {
-  const availCount = data.stations.filter((s) => s.status === "available").length;
-  const occCount = data.stations.filter((s) => s.status === "occupied").length;
-  const faultCount = data.stations.filter((s) => s.status === "faulted").length;
-
-  const replan = useExplainableReplan({
-    vehicles: data.vehicles,
-    stations: data.stations,
-    selectedVehicleId,
-    autoInitialize: autoInitializePlan,
-  });
-
-  const activePlan = replan.activePlan;
-  const recStationId = activePlan?.recommendation.recommended_station_id ?? null;
-  const activeVeh = data.vehicles.find((v) => v.id === replan.activeVehicleId);
-  const recStation = data.stations.find((s) => s.id === recStationId);
-  const activeWaypoints =
-    activePlan?.routePlan && activePlan.routePlan.waypoints.length >= 2
-      ? activePlan.routePlan.waypoints
-      : activePlan
-        ? buildFallbackWaypoints(activeVeh, recStation)
-        : [];
-
+function Overview({
+  view: { data, autoInitializePlan = false },
+  dash,
+}: SectionProps): JSX.Element {
+  const { replan, sim, plan, stop } = dash;
+  const canPlan = data.vehicles.length > 0 && data.stations.length >= 3;
   return (
     <>
+      <OverviewStats vehicles={data.vehicles} stations={data.stations} />
       <GuidedDemoPanel
         demoMode={data.demoMode}
         autoFetchPresets={autoInitializePlan}
-        onRunComplete={(outcome) => {
-          onApplySnapshot?.(outcome.snapshot);
-          const targetVeh =
-            outcome.snapshot.vehicles.find((v) => v.id === outcome.active_vehicle_id) ??
-            outcome.snapshot.vehicles[0];
-          if (targetVeh) {
-            if (selectedVehicleId !== targetVeh.id) {
-              onSelectVehicle(targetVeh.id);
-            }
-            replan.applyGuidedOutcome({
-              vehicle: targetVeh,
-              stations: outcome.snapshot.stations,
-              initialRecommendation: outcome.initial_recommendation,
-              replanResult: outcome.replan_result,
-              latencyMs: Math.max(1, Math.round(outcome.elapsed_ms)),
-            });
-          }
-        }}
+        onRunComplete={dash.applyDemo}
+        onRunningChange={replan.setSuspended}
       />
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_460px]">
+        <MapPanel
+          stations={data.stations}
+          vehicles={data.vehicles}
+          selectedVehicleId={replan.activeVehicleId || null}
+          previousWaypoints={plan?.previousWaypoints ?? []}
+          activeWaypoints={dash.waypoints}
+          recommendedStationId={stop?.station_id ?? null}
+          previousStationId={plan?.previousStationId ?? null}
+          focus={dash.focus}
+        />
+        {canPlan ? (
+          <XaiExplainPanel
+            vehicles={data.vehicles}
+            activeVehicleId={replan.activeVehicleId}
+            strategy={replan.strategy}
+            planState={replan.planState}
+            activePlan={plan}
+            anomalyAlert={replan.anomalyAlert}
+            errorMessage={replan.errorMessage}
+            onSelectVehicle={dash.selectVehicle}
+            onSelectStrategy={(next) => void replan.selectStrategy(next)}
+            onManualReplan={() => void replan.requestManualReplan()}
+          />
+        ) : (
+          <EmptyNotice text="Şarj önerisi için en az bir araç ve üç istasyon gerekir." />
+        )}
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <SimulationControlBar
+          control={sim.control}
+          demoMode={data.demoMode}
+          busy={sim.busy}
+          statusMessage={sim.statusMessage}
+          errorMessage={sim.errorMessage}
+          onTogglePause={sim.togglePause}
+          onSelectSpeed={sim.selectSpeed}
+          onSingleStep={sim.singleStep}
+          onResetSeed={sim.resetSeed}
+        />
+        {data.demoMode && data.vehicles.length > 0 && data.stations.length > 0 && (
+          <ScenarioPanel
+            vehicles={data.vehicles}
+            stations={data.stations}
+            onTrigger={dash.triggerScenario}
+            defaultVehicleId={replan.activeVehicleId}
+            defaultStationId={stop?.station_id}
+          />
+        )}
+      </div>
+    </>
+  );
+}
 
-      <section
-        aria-label="İstasyon durum özeti"
-        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-panel p-4 dark:border-slate-800"
-      >
-        <div>
-          <h2 className="text-sm font-bold">Koridor İstasyon Özeti</h2>
-          <p className="text-xs text-muted">
-            Toplam {data.stations.length} istasyon · {data.vehicles.length} aktif araç
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
-          <div className="flex items-center gap-1.5">
-            <StatusBadge status="available" />
-            <span>({availCount})</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <StatusBadge status="occupied" />
-            <span>({occCount})</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <StatusBadge status="faulted" />
-            <span>({faultCount})</span>
-          </div>
+function Fleet({ view: { data }, dash }: SectionProps): JSX.Element {
+  return (
+    <>
+      <section aria-label="Araç durum kartları" className="space-y-3">
+        <h2 className="text-lg font-semibold tracking-tight">Filo</h2>
+        {data.vehicles.length === 0 && <EmptyNotice text="Şu anda aktif araç yok." />}
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {data.vehicles.map((vehicle) => (
+            <VehicleCard
+              key={vehicle.id}
+              vehicle={vehicle}
+              selected={dash.replan.activeVehicleId === vehicle.id}
+              onSelect={(id) => {
+                dash.selectVehicle(id);
+                dash.showOnMap(vehicle);
+              }}
+            />
+          ))}
         </div>
       </section>
-
-      <TelemetryAnalyticsPanel
-        tick={data.tick}
-        demoMode={data.demoMode}
-        vehicles={data.vehicles}
+      <StationListPanel
         stations={data.stations}
-        activeVehicleId={replan.activeVehicleId}
-        strategy={replan.strategy}
-        routePlan={activePlan?.routePlan ?? null}
-        autoSyncBackend={autoInitializePlan}
-        onApplyDelta={onApplyDelta}
-        onApplySnapshot={onApplySnapshot}
+        onShowOnMap={(st) => dash.showOnMap(st, st.id)}
       />
-
-      {data.vehicles.length > 0 && data.stations.length >= 3 && (
-        <XaiExplainPanel
-          vehicles={data.vehicles}
-          activeVehicleId={replan.activeVehicleId}
-          strategy={replan.strategy}
-          planState={replan.planState}
-          activePlan={activePlan}
-          anomalyAlert={replan.anomalyAlert}
-          errorMessage={replan.errorMessage}
-          onSelectVehicle={(vehId) => {
-            replan.selectPlanVehicle(vehId);
-            if (selectedVehicleId !== vehId) onSelectVehicle(vehId);
-          }}
-          onSelectStrategy={(next) => void replan.selectStrategy(next)}
-          onManualReplan={() => void replan.requestManualReplan()}
-        />
-      )}
-
-      {data.stations.length > 0 && (
-        <div className="space-y-2">
-          <Suspense
-            fallback={
-              <div className="flex h-[380px] items-center justify-center rounded-xl border border-slate-200 bg-panel text-sm text-muted dark:border-slate-800">
-                Harita katmanı yükleniyor...
-              </div>
-            }
-          >
-            <LazyLiveMap
-              stations={data.stations}
-              vehicles={data.vehicles}
-              selectedVehicleId={selectedVehicleId}
-              previousWaypoints={activePlan?.previousWaypoints ?? []}
-              activeWaypoints={activeWaypoints}
-              recommendedStationId={recStationId}
-              previousStationId={activePlan?.previousStationId ?? null}
-            />
-          </Suspense>
-          <MapRouteLegend
-            activeWaypoints={activeWaypoints}
-            previousWaypoints={activePlan?.previousWaypoints ?? []}
-            stations={data.stations}
-            recommendedStationId={recStationId}
-            previousStationId={activePlan?.previousStationId ?? null}
-          />
-        </div>
-      )}
-
-      {data.demoMode && data.vehicles.length > 0 && data.stations.length > 0 && (
-        <ScenarioPanel
-          vehicles={data.vehicles}
-          stations={data.stations}
-          onTrigger={onTriggerScenario}
-        />
-      )}
-
-      <AuditTimelinePanel
-        vehicles={data.vehicles}
-        activeVehicleId={replan.activeVehicleId}
-        refreshSignal={`${data.tick}:${activePlan?.recommendation.id ?? "none"}`}
-        autoFetch={autoInitializePlan}
-      />
-
-      {data.vehicles.length > 0 && (
-        <section aria-label="Araç durum kartları" className="space-y-3">
-          <h2 className="text-base font-bold">Filo Araç Durumları</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {data.vehicles.map((vehicle) => (
-              <VehicleCard
-                key={vehicle.id}
-                vehicle={vehicle}
-                selected={selectedVehicleId === vehicle.id}
-                onSelect={onSelectVehicle}
-              />
-            ))}
-          </div>
-        </section>
-      )}
     </>
+  );
+}
+
+export function DashboardReadyView(props: DashboardReadyViewProps): JSX.Element {
+  const { data, autoInitializePlan = false } = props;
+  const dash = useDashboard(props);
+  const { tab, replan, plan } = dash;
+  const fallback = <LoadingNotice text="Bölüm yükleniyor..." />;
+
+  return (
+    <div className="space-y-4">
+      <DashboardTabs active={tab} onChange={dash.setTab} />
+      <TabPanel id="overview" active={tab} keepMounted>
+        <Overview view={props} dash={dash} />
+      </TabPanel>
+      <TabPanel id="fleet" active={tab}>
+        <Fleet view={props} dash={dash} />
+      </TabPanel>
+      <TabPanel id="analytics" active={tab}>
+        {data.vehicles.length > 0 && (
+          <div className="flex max-w-xs">
+            <VehicleSelect
+              vehicles={data.vehicles}
+              value={replan.activeVehicleId}
+              onChange={dash.selectVehicle}
+            />
+          </div>
+        )}
+        <Suspense fallback={fallback}>
+          <LazyAnalytics
+            vehicles={data.vehicles}
+            stations={data.stations}
+            activeVehicleId={replan.activeVehicleId}
+            strategy={replan.strategy}
+            routePlan={dash.route}
+            recommendedStop={dash.stop}
+            confidence={plan?.recommendation.confidence}
+            loading={replan.planState === "loading"}
+            autoSyncBackend={autoInitializePlan}
+          />
+        </Suspense>
+      </TabPanel>
+      <TabPanel id="history" active={tab}>
+        <Suspense fallback={fallback}>
+          <LazyAudit
+            vehicles={data.vehicles}
+            stations={data.stations}
+            activeVehicleId={replan.activeVehicleId}
+            refreshSignal={dash.auditSignal}
+            autoFetch={autoInitializePlan}
+          />
+        </Suspense>
+      </TabPanel>
+    </div>
   );
 }

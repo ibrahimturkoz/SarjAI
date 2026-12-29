@@ -104,17 +104,15 @@ describe("Faz 8 Karar Geçmişi Denetim Günlüğü ve Sefer Raporu UI", () => {
     );
 
     expect(
-      screen.getByText(/Yeniden Planlama \(station_fault → st-bolu-2\)/i),
-    ).toBeInTheDocument();
+      screen.getAllByText(
+        /Yeniden Planlama \(Hedef İstasyon Arızası → Bolu Highway DC #2\)/i,
+      ),
+    ).toHaveLength(2);
     expect(screen.getByText(/Enjeksiyon Engellendi/i)).toBeInTheDocument();
-    expect(
-      screen.getByText(/Adım İnceleme \(Replay\): Olay 1 \/ 2/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Adım adım inceleme · Olay 2 \/ 2/i)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /Sonraki denetim olayı/i }));
-    expect(
-      screen.getByText(/Adım İnceleme \(Replay\): Olay 2 \/ 2/i),
-    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Önceki denetim olayı/i }));
+    expect(screen.getByText(/Adım adım inceleme · Olay 1 \/ 2/i)).toBeInTheDocument();
 
     const detailButtons = screen.getAllByRole("button", { name: /Gerekçe/i });
     expect(detailButtons.length).toBeGreaterThan(0);
@@ -125,7 +123,7 @@ describe("Faz 8 Karar Geçmişi Denetim Günlüğü ve Sefer Raporu UI", () => {
     expect(
       screen.getByText(/Yeni durak %5 batarya tamponunu koruyor/i),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Bolu Highway DC #2/i)).toBeInTheDocument();
+    expect(screen.getByText(/Bolu Highway DC #2 · 89.4 puan/i)).toBeInTheDocument();
   });
 
   it("Sefer Raporunu İndir (.md ve .json) uçlarını doğrular ve hata durumunu gösterir", async () => {

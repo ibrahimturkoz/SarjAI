@@ -26,7 +26,7 @@ export function ccCvPowerFactor(socPct: number): number {
   return Math.max(0.11, taper);
 }
 
-function thermalDerating(ambientTempC: number): number {
+export function thermalDerating(ambientTempC: number): number {
   if (ambientTempC < 15) return Math.max(0.62, 1 - 0.011 * (15 - ambientTempC));
   if (ambientTempC > 35) return Math.max(0.78, 1 - 0.009 * (ambientTempC - 35));
   return 1.0;
@@ -45,7 +45,7 @@ function sampleCurvePoint(
   };
 }
 
-function integrateCcCvSlices(
+export function integrateCcCvSlices(
   startSoc: number,
   targetSoc: number,
   capacityKwh: number,

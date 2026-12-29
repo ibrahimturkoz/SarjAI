@@ -1,103 +1,99 @@
 import { useMemo } from "react";
 import { CcCvChargingChart } from "../components/CcCvChargingChart";
 import { CorridorSocElevationChart } from "../components/CorridorSocElevationChart";
-import { SimulationControlBar } from "../components/SimulationControlBar";
+import { TripSummary } from "../components/TripSummary";
+import type { ScoredStation } from "../lib/agent-schemas";
+import { buildPlannedCharge } from "../lib/planned-charge";
 import type {
   RoutePlanResponse,
   RoutingStrategy,
   Station,
   Vehicle,
-  WsDeltaMessage,
-  WsSnapshotMessage,
 } from "../lib/schemas";
 import { buildLocalTelemetryProfile } from "../lib/telemetry-curves";
-import { useSimulationControl } from "../lib/use-simulation-control";
+import type { SimulationControlState } from "../lib/telemetry-schemas";
+import { useRemoteProfile } from "../lib/use-simulation-control";
+
+const NEUTRAL_CONTROL: SimulationControlState = {
+  paused: false,
+  speed_multiplier: 1,
+  tick: 0,
+  seed: 42,
+};
 
 export interface TelemetryAnalyticsPanelProps {
-  tick: number;
-  demoMode: boolean;
   vehicles: Vehicle[];
   stations: Station[];
   activeVehicleId: string;
   strategy: RoutingStrategy;
   routePlan: RoutePlanResponse | null;
+  recommendedStop?: ScoredStation | null;
+  confidence?: number;
+  loading?: boolean;
   autoSyncBackend?: boolean;
-  onApplyDelta?: (delta: WsDeltaMessage) => void;
-  onApplySnapshot?: (snapshot: WsSnapshotMessage) => void;
 }
 
 export function TelemetryAnalyticsPanel({
-  tick,
-  demoMode,
   vehicles,
   stations,
   activeVehicleId,
   strategy,
   routePlan,
+  recommendedStop = null,
+  confidence = 0.9,
+  loading = false,
   autoSyncBackend = false,
-  onApplyDelta,
-  onApplySnapshot,
 }: TelemetryAnalyticsPanelProps): JSX.Element {
-  const activeVeh = vehicles.find((v) => v.id === activeVehicleId) ?? vehicles[0];
-  const sim = useSimulationControl({
-    tick,
-    activeVehicle: activeVeh,
+  const vehicle = vehicles.find((v) => v.id === activeVehicleId) ?? vehicles[0];
+  const remote = useRemoteProfile(
+    vehicle?.id,
     strategy,
-    autoSyncBackend,
-    onApplyDelta,
-    onApplySnapshot,
-  });
-
-  const localProfile = useMemo(
+    autoSyncBackend && !routePlan && !loading,
+  );
+  const local = useMemo(
     () =>
-      activeVeh
+      vehicle
         ? buildLocalTelemetryProfile(
-            activeVeh,
+            vehicle,
             strategy,
             routePlan,
             stations,
-            sim.control,
+            NEUTRAL_CONTROL,
           )
         : null,
-    [activeVeh, strategy, routePlan, stations, sim.control],
+    [vehicle, strategy, routePlan, stations],
   );
-
-  const useRemote =
-    sim.remoteProfile !== null &&
-    activeVeh !== undefined &&
-    sim.remoteProfile.vehicle_id === activeVeh.id &&
-    sim.remoteProfile.strategy === strategy &&
-    routePlan === null;
-  const profile = useRemote ? sim.remoteProfile : localProfile;
+  const temp = vehicle?.ambient_temp_c ?? 20;
+  const planned = useMemo(
+    () =>
+      recommendedStop ? buildPlannedCharge(recommendedStop, temp, confidence) : null,
+    [recommendedStop, temp, confidence],
+  );
+  const profile = (!routePlan && remote) || local;
+  const state = loading && !routePlan ? "loading" : profile ? "ready" : "empty";
 
   return (
-    <section
-      aria-label="Etkileşimli telemetri grafikleri ve simülasyon kontrolü"
-      className="space-y-4"
-    >
-      <SimulationControlBar
-        control={sim.control}
-        demoMode={demoMode}
-        busy={sim.busy}
-        statusMessage={sim.statusMessage}
-        errorMessage={sim.errorMessage}
-        onTogglePause={sim.togglePause}
-        onSelectSpeed={sim.selectSpeed}
-        onSingleStep={sim.singleStep}
-        onResetSeed={sim.resetSeed}
+    <section aria-label="Şarj ve yolculuk analizi" className="space-y-4">
+      <TripSummary
+        route={routePlan}
+        loading={loading}
+        recommendedStationId={recommendedStop?.station_id ?? null}
       />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
         <CcCvChargingChart
-          state={profile ? "ready" : "empty"}
-          charging={profile?.charging ?? null}
-          currentSocPct={profile?.current_soc_pct ?? 0}
-          targetSocPct={profile?.target_soc_pct ?? 95}
-          connectorPowerKw={profile?.connector_power_kw ?? 180}
-          powerAtKneeKw={profile?.power_at_knee_kw}
-          minutesToKnee={profile?.minutes_to_knee}
+          state={state}
+          stationName={planned?.stationName}
+          charging={planned?.charging ?? profile?.charging ?? null}
+          currentSocPct={planned?.startSocPct ?? profile?.current_soc_pct ?? 0}
+          targetSocPct={planned?.targetSocPct ?? profile?.target_soc_pct ?? 95}
+          connectorPowerKw={
+            planned?.connectorPowerKw ?? profile?.connector_power_kw ?? 180
+          }
+          powerAtKneeKw={planned?.powerAtKneeKw ?? profile?.power_at_knee_kw}
+          minutesToKnee={planned?.minutesToKnee ?? profile?.minutes_to_knee}
         />
         <CorridorSocElevationChart
-          state={profile ? "ready" : "empty"}
+          state={state}
           points={profile?.corridor_points ?? []}
           minSocPct={profile?.min_soc_pct ?? 0}
           peakElevationM={profile?.peak_elevation_m ?? 0}
