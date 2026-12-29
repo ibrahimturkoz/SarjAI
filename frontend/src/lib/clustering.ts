@@ -15,10 +15,10 @@ function resolveGridSize(zoom: number): number {
   if (zoom >= 10) {
     return 0;
   }
-  if (zoom === 9) {
+  if (zoom >= 9) {
     return 0.14;
   }
-  if (zoom === 8) {
+  if (zoom >= 8) {
     return 0.28;
   }
   return 0.48;
@@ -50,10 +50,16 @@ function summarizeCluster(key: string, members: Station[]): StationCluster {
     dominantStatus = "available";
   }
 
+  // Ortalama nokta virajda yol dışına düşebildiği için merkeze en yakın üye kullanılır.
+  const cLat = latSum / members.length;
+  const cLon = lonSum / members.length;
+  const dist = (st: Station): number => Math.hypot(st.lat - cLat, st.lon - cLon);
+  const anchor = members.reduce((best, st) => (dist(st) < dist(best) ? st : best));
+
   return {
     id: members.length === 1 ? members[0].id : `cluster-${key}`,
-    lat: latSum / members.length,
-    lon: lonSum / members.length,
+    lat: anchor.lat,
+    lon: anchor.lon,
     stations: members,
     dominantStatus,
     availableCount,

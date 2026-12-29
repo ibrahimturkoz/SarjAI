@@ -3,27 +3,29 @@
 from app.schemas.common import ConnectorType, OperationalStatus
 from app.schemas.station import Connector, Station
 from app.schemas.vehicle import Vehicle
+from app.simulator.corridor_geo import (
+    TOTAL_CORRIDOR_KM,
+    nearest_hub_name,
+    point_at_km,
+    project_to_path,
+)
 from app.simulator.rng import SimulationRng
 from app.simulator.stations import derive_station_status
 
-CORRIDOR_NAMES: tuple[str, ...] = (
-    "Kadıköy",
-    "Ataşehir",
-    "Kartal",
-    "Gebze",
-    "İzmit",
-    "Sapanca",
-    "Hendek",
-    "Düzce",
-    "Kaynaşlı",
-    "Bolu Dağı",
-    "Gerede",
-    "Kızılcahamam",
-    "Kazan",
-    "Etimesgut",
-    "Çankaya",
-)
 POWER_TIERS_KW: tuple[float, ...] = (60.0, 120.0, 180.0, 300.0)
+
+
+# Marmara kıyısı ve Sapanca Gölü boyunca istasyonlar yalnız kara tarafına kaydırılır.
+_COAST_END_KM = 94.0
+_LAKE_END_KM = 135.0
+
+
+def _station_offset(km: float, raw_km: float) -> float:
+    if km < _COAST_END_KM:
+        return abs(raw_km) * 0.5
+    if km < _LAKE_END_KM:
+        return -abs(raw_km) * 0.5
+    return raw_km
 
 
 def _build_connectors(station_idx: int, rng: SimulationRng) -> list[Connector]:
@@ -63,9 +65,10 @@ def build_stations(rng: SimulationRng, count: int = 50) -> list[Station]:
     stations: list[Station] = []
     for idx in range(1, count + 1):
         progress = (idx - 1) / max(1, count - 1)
-        lat = round(41.00 - 1.08 * progress + rng.uniform(-0.04, 0.04), 6)
-        lon = round(29.05 + 3.80 * progress + rng.uniform(-0.05, 0.05), 6)
-        hub = CORRIDOR_NAMES[(idx - 1) % len(CORRIDOR_NAMES)]
+        base_km = progress * TOTAL_CORRIDOR_KM + rng.uniform(-3.0, 3.0)
+        km = max(0.0, min(TOTAL_CORRIDOR_KM, base_km))
+        lat, lon = point_at_km(km, _station_offset(km, rng.uniform(-2.5, 2.5)))
+        hub = nearest_hub_name(project_to_path(lat, lon).km)
         connectors = _build_connectors(idx, rng)
         status = derive_station_status(connectors)
         queue = rng.randint(1, 3) if status == OperationalStatus.OCCUPIED else 0
@@ -94,8 +97,9 @@ def build_vehicles(rng: SimulationRng, count: int = 5) -> list[Vehicle]:
     vehicles: list[Vehicle] = []
     for idx in range(1, count + 1):
         progress = (idx - 1) / max(1, count)
-        lat = round(40.98 - 0.55 * progress + rng.uniform(-0.02, 0.02), 6)
-        lon = round(29.10 + 1.90 * progress + rng.uniform(-0.02, 0.02), 6)
+        # İki çekiliş, eski üretimle aynı rastgele diziyi (SoC, hız, sıcaklık) korur.
+        jitter_km = rng.uniform(-1.5, 1.5) + rng.uniform(-1.5, 1.5)
+        lat, lon = point_at_km(6.0 + 230.0 * progress + jitter_km)
         vehicles.append(
             Vehicle(
                 id=f"veh-{idx}",

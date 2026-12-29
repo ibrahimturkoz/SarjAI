@@ -123,7 +123,7 @@ def _assemble_response(
         ctx.table, ctx.origin_r_km, ctx.dest_r_km, req.battery_soc, req.battery_capacity_kwh, marks
     )
     waypoints = build_route_waypoints(
-        ctx.table.segments,
+        ctx.reverse,
         ctx.origin_r_km,
         ctx.dest_r_km,
         (req.origin_lat, req.origin_lon),
