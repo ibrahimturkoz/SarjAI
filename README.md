@@ -103,7 +103,7 @@ Tüm paket sürümleri doğrudan [`backend/requirements.txt`](backend/requiremen
 | Denetim Deposu | `sqlite3` (stdlib) | Python stdlib | Harici ORM gerektirmeyen, trigger korumalı append-only karar günlüğü |
 | Kalite & Güvenlik | `ruff`, `mypy`, `pytest`, `pip-audit` | CI & yerel | Linting, `strict` statik tip kontrolü, birim/E2E testler ve zafiyet taraması |
 
-### Frontend (`Node.js 20` CI)
+### Frontend (`Node.js 24` CI)
 
 | Bileşen | Paket / Araç | Sürüm | Rolü |
 |---|---|---|---|
@@ -198,7 +198,7 @@ Her PR ve `develop` / `main` push işlemi [`.github/workflows/ci.yml`](.github/w
    - `npm run build` (`tsc -b && vite build` üretim derlemesi)
    - `npm audit --audit-level=high` (yüksek/kritik bağımlılık zafiyet denetimi)
 3. **Sır Taraması (`secrets`):**
-   - `gitleaks/gitleaks-action@v2` ve `.pre-commit-config.yaml` ile tüm Git geçmişinde API anahtarı ve sır sızıntısı taraması.
+   - `gitleaks v8.30.1` ve `.pre-commit-config.yaml` ile tüm Git geçmişinde API anahtarı ve sır sızıntısı taraması.
 
 ### Doğrulanan Performans Bütçeleri (`RULES.md §2` & `test_hardening.py`)
 
@@ -219,7 +219,7 @@ Her PR ve `develop` / `main` push işlemi [`.github/workflows/ci.yml`](.github/w
 
 ### Ön Koşullar
 - **Python** `>= 3.10` (`3.12` önerilir)
-- **Node.js** `>= 20` ve `npm`
+- **Node.js** `>= 22.22.2` (`24.15+` önerilir) ve `npm`
 
 ### 1. Depoyu Klonlayın ve Ortam Dosyasını Hazırlayın
 

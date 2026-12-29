@@ -12,14 +12,22 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install -r backend/requirements.txt pip-audit ruff mypy pytest
       - run: ruff check backend && mypy backend/app
-      - run: pytest backend --maxfail=1
+      - name: Run pytest
+        shell: bash
+        run: |
+          if ! pytest backend --maxfail=1 --tb=short | tee pytest.log; then
+            # Hata özetini giriş gerektirmeden okunabilen bir CI notuna yazar.
+            summary=$(grep -E '^(FAILED|ERROR|E )' pytest.log | head -n 8 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=pytest failed::${summary}"
+            exit 1
+          fi
       - run: pip-audit -r backend/requirements.txt
   frontend:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with: { node-version: 24 }
       - run: cd frontend && npm ci && npm run lint && npm test -- --run && npm run build
       - run: cd frontend && npm audit --audit-level=high
   secrets:
@@ -27,4 +35,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
-      - uses: gitleaks/gitleaks-action@v2
+      - name: Run gitleaks
+        shell: bash
+        run: |
+          curl -sSfL -o gitleaks.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tgz" | sha256sum -c -
+          tar -xzf gitleaks.tgz gitleaks
+          ./gitleaks git --redact --no-banner --log-opts=HEAD .
