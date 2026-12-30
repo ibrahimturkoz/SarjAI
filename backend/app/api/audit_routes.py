@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException, Query, Request, status
 from fastapi.responses import JSONResponse, PlainTextResponse, Response
 
 from app.api.hub import LiveSimulationHub
+from app.api.sessions import session_hub, session_store
 from app.core.audit import AuditLogStore
 from app.core.audit_report import build_trip_audit_report, render_trip_report_markdown
 from app.core.rate_limit import SlidingWindowRateLimiter
@@ -39,8 +40,8 @@ async def get_audit_events(
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
 ) -> AuditEventListResponse:
     """Kaydedilen anomali ve ajan kararlarını zaman damgalı olarak sorgular."""
-    store: AuditLogStore = request.app.state.audit_store
-    hub: LiveSimulationHub = request.app.state.hub
+    store: AuditLogStore = session_store(request)
+    hub: LiveSimulationHub = session_hub(request)
     try:
         events, total = store.list_events(
             vehicle_id=vehicle_id,
@@ -66,8 +67,8 @@ async def export_trip_audit_report(
 ) -> Response:
     """Sefer analiz raporunu doğrulanmış JSON veya Markdown (.md) olarak dışa aktarır."""
     _enforce_audit_export_limit(request)
-    store: AuditLogStore = request.app.state.audit_store
-    hub: LiveSimulationHub = request.app.state.hub
+    store: AuditLogStore = session_store(request)
+    hub: LiveSimulationHub = session_hub(request)
     try:
         events, _ = store.list_events(vehicle_id=vehicle_id, limit=limit)
     except sqlite3.Error:

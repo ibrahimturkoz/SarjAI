@@ -5,6 +5,7 @@ import sqlite3
 from fastapi import APIRouter, HTTPException, Request, status
 
 from app.api.hub import LiveSimulationHub
+from app.api.sessions import session_hub, session_store
 from app.core.audit import AuditLogStore
 from app.core.config import Settings
 from app.core.rate_limit import SlidingWindowRateLimiter
@@ -29,7 +30,7 @@ async def get_health(request: Request) -> HealthResponse:
 @api_router.get("/state", response_model=WsSnapshotMessage)
 async def get_initial_state(request: Request) -> WsSnapshotMessage:
     """Dashboard ilk yüklemesi için anlık simülasyon durumunu döndürür."""
-    hub: LiveSimulationHub = request.app.state.hub
+    hub: LiveSimulationHub = session_hub(request)
     return hub.snapshot_message()
 
 
@@ -54,7 +55,7 @@ async def trigger_scenario_endpoint(
             detail="Dakika başına senaryo tetikleme sınırına ulaşıldı.",
         )
 
-    hub: LiveSimulationHub = request.app.state.hub
+    hub: LiveSimulationHub = session_hub(request)
     try:
         delta = hub.trigger_and_diff(scenario)
     except ValueError as exc:
@@ -63,7 +64,7 @@ async def trigger_scenario_endpoint(
             detail=str(exc),
         ) from exc
 
-    store: AuditLogStore = request.app.state.audit_store
+    store: AuditLogStore = session_store(request)
     try:
         store.record_scenario(scenario=scenario, tick=hub.tick, seed=hub.seed)
     except sqlite3.Error:

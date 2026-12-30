@@ -6,6 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Path, Query, Request, status
 
 from app.api.hub import LiveSimulationHub
+from app.api.sessions import session_hub, session_store
 from app.core.audit import AuditLogStore
 from app.core.config import Settings
 from app.core.rate_limit import SlidingWindowRateLimiter
@@ -228,7 +229,7 @@ def build_vehicle_telemetry_profile(
 @telemetry_router.get("/simulation/control", response_model=SimulationControlState)
 async def get_simulation_control(request: Request) -> SimulationControlState:
     """Aktif simülasyon hız çarpanı, duraklatma ve tick/seed bilgisini döndürür."""
-    hub: LiveSimulationHub = request.app.state.hub
+    hub: LiveSimulationHub = session_hub(request)
     return hub.control_state()
 
 
@@ -239,7 +240,7 @@ async def update_simulation_control(
 ) -> SimulationControlResponse:
     """Simülasyonu duraklatır, devam ettirir, hızını değiştirir, tek adım atar veya sıfırlar."""
     _guard_demo_and_rate_limit(request)
-    hub: LiveSimulationHub = request.app.state.hub
+    hub: LiveSimulationHub = session_hub(request)
 
     if payload.action == "pause":
         return SimulationControlResponse(control=hub.set_paused(True))
@@ -253,7 +254,7 @@ async def update_simulation_control(
         return SimulationControlResponse(control=hub.control_state(), delta=delta)
 
     snapshot = hub.reset_and_snapshot(seed=payload.seed)
-    store: AuditLogStore = request.app.state.audit_store
+    store: AuditLogStore = session_store(request)
     try:
         store.record_simulation_reset(tick=hub.tick, seed=hub.seed)
     except sqlite3.Error:
@@ -273,7 +274,7 @@ async def get_vehicle_telemetry_profile(
     target_soc: Annotated[float, Query(ge=85.0, le=100.0)] = 95.0,
 ) -> VehicleTelemetryProfile:
     """Seçili araç için CC-CV (%80 tapering) ve koridor SoC/rakım profilini hesaplar."""
-    hub: LiveSimulationHub = request.app.state.hub
+    hub: LiveSimulationHub = session_hub(request)
     planner: CorridorRoutePlanner = request.app.state.route_planner
     charging_est: ChargingCurveEstimator = request.app.state.charging_estimator
 

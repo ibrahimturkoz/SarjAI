@@ -8,6 +8,7 @@
 - Demo çalıştırma: `make dev` ile UI üzerinden veya `python backend/scripts/run_guided_demo.py` ile %100 çevrimdışı
 - Son düzeltme (`fix/station-name-location`): koridor gerçek O-4/D-750 güzergâhında; istasyon, araç ve rota bu çizgiyi izler. Kaynak `simulator/corridor_geo.py`, harita kopyası `frontend/src/lib/corridor-path.ts`
 - Arayüz (`feat/ui-polish`): sekmeli panel (`use-dashboard.ts`), istasyon listesi, yolculuk özeti, otomatik yeniden bağlanma; ortak stiller `tokens.css`, metin sadeleştirme `lib/labels.ts`
-- CI (`fix/ci-green`): Node 24 + jsdom 31, gitleaks CLI ile çalışır; `main` henüz `develop` ile birleştirilmedi
+- CI: Node 24 + jsdom 31, gitleaks CLI ve Docker duman testi; `main` henüz `develop` ile birleştirilmedi
+- Yayın (`feat/deploy`): `Dockerfile` + `render.yaml` (Render free, `develop`); `PUBLIC_MODE=true` ziyaretçi başına oturum (`api/sessions.py`, `api/public_gateway.py`), tek saatli akış ve otomatik yeniden başlatma
 - Dokümantasyon: `README.md` kurulum, API uçları (`/api/docs`, `/ws/live`), sekmeli arayüz ve kalite kapılarını yansıtır
 - Açık riskler: Bolu demosu konumu/gerekçesi; `route_plan` öneriden bağımsız hesaplanır (arayüzde ayrı plan olarak gösterilir)

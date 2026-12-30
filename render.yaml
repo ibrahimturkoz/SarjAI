@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: sarjai
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: develop
+    autoDeployTrigger: checksPass
+    healthCheckPath: /api/health
+    envVars:
+      - key: PUBLIC_MODE
+        value: "true"
+      - key: DEMO_MODE
+        value: "true"
+      - key: LLM_ENABLED
+        value: "false"
+      - key: RATE_LIMIT_PER_MIN
+        value: "30"
+      - key: MAX_SESSIONS
+        value: "40"
+      # Render'ın önündeki Cloudflare bu başlığı kendisi yazar.
+      - key: CLIENT_IP_HEADER
+        value: cf-connecting-ip

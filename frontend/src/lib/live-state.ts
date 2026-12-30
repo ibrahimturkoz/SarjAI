@@ -5,14 +5,21 @@ export interface LiveDashboardState {
   demoMode: boolean;
   vehicles: Vehicle[];
   stations: Station[];
+  /** Sunucunun simülasyonu kendiliğinden kaç kez yeniden başlattığı. */
+  restarts?: number;
 }
 
-export function applySnapshot(message: WsSnapshotMessage): LiveDashboardState {
+export function applySnapshot(
+  message: WsSnapshotMessage,
+  previous?: LiveDashboardState,
+): LiveDashboardState {
+  const restarts = (previous?.restarts ?? 0) + (message.auto_restarted ? 1 : 0);
   return {
     tick: message.tick,
     demoMode: message.demo_mode,
     vehicles: message.vehicles,
     stations: message.stations,
+    ...(restarts > 0 ? { restarts } : {}),
   };
 }
 

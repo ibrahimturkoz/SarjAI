@@ -19,7 +19,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response = await call_next(request)
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; "
-            "img-src 'self' data:; "
+            "img-src 'self' data: https://tile.openstreetmap.org; "
             "style-src 'self' 'unsafe-inline'; "
             "connect-src 'self' ws: wss:; "
             "object-src 'none'; "

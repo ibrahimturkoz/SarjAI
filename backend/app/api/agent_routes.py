@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException, Request, status
 
 from app.agent import ChargingDecisionAgent, InsufficientCandidatesError
 from app.api.hub import LiveSimulationHub
+from app.api.sessions import session_hub, session_store
 from app.core.audit import AuditLogStore
 from app.core.rate_limit import SlidingWindowRateLimiter
 from app.schemas.agent import AgentRecommendRequest, AgentRecommendResponse
@@ -42,7 +43,7 @@ async def recommend_charging_station(
 ) -> AgentRecommendResponse:
     """Hız sınırlamalı, çok kriterli puanlama ve güvenli LLM/fallback şarj önerisi üretir."""
     _enforce_agent_rate_limit(request)
-    hub: LiveSimulationHub = request.app.state.hub
+    hub: LiveSimulationHub = session_hub(request)
     agent: ChargingDecisionAgent = request.app.state.decision_agent
     snapshot = hub.snapshot_message()
     vehicle = _find_vehicle(snapshot.vehicles, payload.vehicle_id)
@@ -50,7 +51,7 @@ async def recommend_charging_station(
         result = await agent.recommend(payload, vehicle=vehicle, stations=snapshot.stations)
     except InsufficientCandidatesError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    store: AuditLogStore = request.app.state.audit_store
+    store: AuditLogStore = session_store(request)
     try:
         store.record_recommendation(response=result, tick=hub.tick, seed=hub.seed)
     except sqlite3.Error:
@@ -65,7 +66,7 @@ async def replan_charging_route(
 ) -> AgentReplanResponse:
     """Anomali veya strateji değişiminde eski-yeni karşılaştırmalı yeniden planlama üretir."""
     _enforce_agent_rate_limit(request)
-    hub: LiveSimulationHub = request.app.state.hub
+    hub: LiveSimulationHub = session_hub(request)
     agent: ChargingDecisionAgent = request.app.state.decision_agent
     snapshot = hub.snapshot_message()
     vehicle = _find_vehicle(snapshot.vehicles, payload.vehicle_id)
@@ -73,7 +74,7 @@ async def replan_charging_route(
         result = await agent.replan(payload, vehicle=vehicle, stations=snapshot.stations)
     except InsufficientCandidatesError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    store: AuditLogStore = request.app.state.audit_store
+    store: AuditLogStore = session_store(request)
     try:
         store.record_replan(response=result, tick=hub.tick, seed=hub.seed)
     except sqlite3.Error:

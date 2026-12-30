@@ -1,6 +1,8 @@
 """Canlı simülasyon durumu, akış hızı kontrolü ve WebSocket bağlantı yöneticisi."""
 
-from fastapi import WebSocket
+import asyncio
+
+from fastapi import WebSocket, WebSocketDisconnect
 
 from app.api.delta import compute_delta, to_snapshot_message
 from app.core.config import Settings
@@ -14,13 +16,18 @@ class LiveSimulationHub:
     """Simülatör durumunu, hız/duraklatma kontrolünü ve WS yayınını yönetir."""
 
     MAX_WS_CLIENTS: int = 32
+    RESTART_DELAY_TICKS: int = 10
+    TICK_SECONDS: float = 1.0
 
     def __init__(self, settings: Settings) -> None:
         self._demo_mode = settings.demo_mode
+        self.managed = settings.public_mode
         self._engine = SimulationEngine(seed=settings.sim_seed)
         self._clients: set[WebSocket] = set()
         self._paused: bool = False
         self._speed_multiplier: SimulationSpeed = 1
+        self._ticker: asyncio.Task[None] | None = None
+        self._finished_ticks = 0
 
     @property
     def client_count(self) -> int:
@@ -75,10 +82,37 @@ class LiveSimulationHub:
     def connect(self, websocket: WebSocket) -> None:
         """Yeni doğrulanmış WebSocket istemcisini kaydeder."""
         self._clients.add(websocket)
+        if self.managed and (self._ticker is None or self._ticker.done()):
+            self._ticker = asyncio.create_task(self._run_ticker())
 
     def disconnect(self, websocket: WebSocket) -> None:
         """Bağlantısı kapanan WebSocket istemcisini kayıttan çıkarır."""
         self._clients.discard(websocket)
+        if not self._clients and self._ticker is not None:
+            self._ticker.cancel()
+            self._ticker = None
+
+    async def _run_ticker(self) -> None:
+        # İstemci sayısından bağımsız tek saat; hız, adım süresi ölçeklenerek uygulanır.
+        while self._clients:
+            await asyncio.sleep(self.TICK_SECONDS)
+            if not self._paused:
+                await self.advance()
+
+    async def advance(self) -> None:
+        """Yönetilen akışta bir adım yayınlar; yolculuk bittiyse simülasyonu yeniden başlatır."""
+        if self._engine.is_finished():
+            self._finished_ticks += 1
+            if self._finished_ticks >= self.RESTART_DELAY_TICKS:
+                payload = self.reset_and_snapshot().model_dump(mode="json")
+                await self._broadcast_payload({**payload, "auto_restarted": True})
+                return
+        else:
+            self._finished_ticks = 0
+        vehicles, stations = self._engine.step_changes(10.0 * self._speed_multiplier)
+        await self.broadcast_delta(
+            WsDeltaMessage(tick=self._engine.tick, vehicles=vehicles, stations=stations)
+        )
 
     def snapshot_message(self) -> WsSnapshotMessage:
         """Mevcut simülasyon durumunu tam snapshot şemasıyla döndürür."""
@@ -87,6 +121,7 @@ class LiveSimulationHub:
     def reset_and_snapshot(self, seed: int | None = None) -> WsSnapshotMessage:
         """Simülasyonu verilen tohumla sıfırlar ve yeni tam snapshot mesajını döndürür."""
         self._engine.reset(seed=seed)
+        self._finished_ticks = 0
         return self.snapshot_message()
 
     def step_and_diff(self, dt_seconds: float = 15.0) -> WsDeltaMessage:
@@ -108,7 +143,7 @@ class LiveSimulationHub:
         for client in list(self._clients):
             try:
                 await client.send_json(payload)
-            except RuntimeError:
+            except (RuntimeError, WebSocketDisconnect, OSError):
                 stale.append(client)
         for client in stale:
             self._clients.discard(client)

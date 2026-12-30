@@ -23,6 +23,7 @@ export interface UseExplainableReplanOptions {
   stations: Station[];
   selectedVehicleId: string | null;
   autoInitialize: boolean;
+  restarts?: number;
 }
 
 export interface GuidedOutcomeParams {
@@ -54,7 +55,9 @@ export function useExplainableReplan({
   stations,
   selectedVehicleId,
   autoInitialize,
+  restarts = 0,
 }: UseExplainableReplanOptions): ExplainableReplanController {
+  const seenRestartsRef = useRef<number>(restarts);
   const [internalVehicleId, setInternalVehicleId] = useState<string>("");
   const [strategy, setStrategy] = useState<RoutingStrategy>("fastest");
   const [suspended, setSuspendedState] = useState<boolean>(false);
@@ -110,6 +113,11 @@ export function useExplainableReplan({
     [activePlan, activeVehicleId, stations, vehicles, run],
   );
 
+  const resetPlan = useCallback((): void => {
+    handledSignatureRef.current = "";
+    replace(null);
+  }, [replace]);
+
   useEffect(() => {
     if (!autoInitialize || suspended || !activeVehicleId || stations.length < 3) return;
     const switched = activePlan !== null && activePlan.vehicleId !== activeVehicleId;
@@ -128,6 +136,12 @@ export function useExplainableReplan({
   ]);
 
   useEffect(() => {
+    if (seenRestartsRef.current !== restarts) {
+      // Sunucu simülasyonu yeniden başlattı; eski yolculuğun planı atılır.
+      seenRestartsRef.current = restarts;
+      resetPlan();
+      return;
+    }
     if (!activePlan || planState !== "ready" || suspended || isBusy()) return;
     if (suspendedRef.current || activePlan.vehicleId !== activeVehicleId) return;
     const veh = vehicles.find((v) => v.id === activePlan.vehicleId);
@@ -136,6 +150,8 @@ export function useExplainableReplan({
     handledSignatureRef.current = anomaly.signature;
     void executeReplan(strategy, anomaly.eventType, true);
   }, [
+    restarts,
+    resetPlan,
     activePlan,
     activeVehicleId,
     planState,
@@ -168,11 +184,6 @@ export function useExplainableReplan({
       void runInitialPlan(vehId, strategy);
     }
   };
-
-  const resetPlan = useCallback((): void => {
-    handledSignatureRef.current = "";
-    replace(null);
-  }, [replace]);
 
   const applyGuidedOutcome = useCallback(
     ({

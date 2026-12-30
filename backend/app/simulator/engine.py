@@ -80,6 +80,21 @@ class SimulationEngine:
         )
         return self.snapshot()
 
+    def step_changes(self, dt_seconds: float) -> tuple[list[Vehicle], list[Station]]:
+        """Bir adım ilerletir; tam kopya almadan yalnızca değişen kayıtları döndürür."""
+        old_vehicles, old_stations = self._vehicles, self._stations
+        self._vehicles = [step_vehicle(v, self._rng, dt_seconds=dt_seconds) for v in old_vehicles]
+        self._stations = [step_station(s, self._rng) for s in old_stations]
+        self._tick += 1
+        return (
+            [new for old, new in zip(old_vehicles, self._vehicles, strict=True) if old != new],
+            [new for old, new in zip(old_stations, self._stations, strict=True) if old != new],
+        )
+
+    def is_finished(self) -> bool:
+        """Tüm araçlar hedefe ulaştıysa veya bataryaları bittiyse True döndürür."""
+        return all(v.speed_kmh <= 0.0 for v in self._vehicles)
+
     def snapshot(self) -> SimulationSnapshot:
         """Mevcut durumun kopyalanmış anlık görüntüsünü döndürür."""
         return SimulationSnapshot(

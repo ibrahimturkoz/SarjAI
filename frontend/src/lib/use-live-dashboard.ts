@@ -49,7 +49,7 @@ export function useLiveDashboard(
     setData((prev) => applyDelta(prev, delta));
   }, []);
   const applySnapshotMsg = useCallback((snap: WsSnapshotMessage): void => {
-    setData(applySnapshot(snap));
+    setData((prev) => applySnapshot(snap, prev));
   }, []);
 
   const fail = useCallback((detail: string): void => {
@@ -62,7 +62,7 @@ export function useLiveDashboard(
       for (const msg of messages) {
         if (msg.type === "error") return fail(msg.detail);
         if (msg.type === "snapshot") {
-          setData(applySnapshot(msg));
+          setData((prev) => applySnapshot(msg, prev));
           setViewState(stateOf(msg));
         } else {
           applyDeltaMsg(msg);
@@ -96,7 +96,7 @@ export function useLiveDashboard(
         if (!active || streamed) return;
         const parsed = WsSnapshotMessageSchema.safeParse(raw);
         if (!parsed.success) return fail(SCHEMA_ERROR);
-        setData(applySnapshot(parsed.data));
+        setData((prev) => applySnapshot(parsed.data, prev));
         setViewState(stateOf(parsed.data));
       })
       .catch(() => {

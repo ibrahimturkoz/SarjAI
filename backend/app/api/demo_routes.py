@@ -3,6 +3,7 @@
 from fastapi import APIRouter, HTTPException, Request, status
 
 from app.api.demo_runner import GUIDED_DEMO_PRESETS, execute_guided_demo
+from app.api.sessions import session_hub, session_store
 from app.core.config import Settings
 from app.core.rate_limit import SlidingWindowRateLimiter
 from app.schemas.demo import (
@@ -48,9 +49,9 @@ async def run_guided_demo_endpoint(
     _guard_demo_access(request)
     return await execute_guided_demo(
         payload=payload,
-        hub=request.app.state.hub,
+        hub=session_hub(request),
         agent=request.app.state.decision_agent,
         planner=request.app.state.route_planner,
         charging_est=request.app.state.charging_estimator,
-        store=request.app.state.audit_store,
+        store=session_store(request),
     )

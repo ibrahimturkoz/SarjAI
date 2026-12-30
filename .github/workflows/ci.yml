@@ -42,3 +42,15 @@ jobs:
           echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tgz" | sha256sum -c -
           tar -xzf gitleaks.tgz gitleaks
           ./gitleaks git --redact --no-banner --log-opts=HEAD .
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t sarjai .
+      - name: Smoke test container
+        shell: bash
+        run: |
+          docker run -d --name sarjai -p 8000:8000 sarjai
+          curl -fsS --retry 15 --retry-delay 1 --retry-all-errors http://localhost:8000/api/health
+          curl -fsS -c jar http://localhost:8000/ | grep -q 'id="root"'
+          curl -fsS -b jar http://localhost:8000/api/state | grep -q '"snapshot"'

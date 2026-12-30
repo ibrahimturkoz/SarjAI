@@ -73,6 +73,7 @@ export function useDashboard(props: DashboardReadyViewProps): DashboardControlle
     stations: data.stations,
     selectedVehicleId,
     autoInitialize: autoInitializePlan,
+    restarts: data.restarts,
   });
   const sim = useSimulationControl({
     tick: data.tick,

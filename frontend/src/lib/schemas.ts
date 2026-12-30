@@ -114,6 +114,7 @@ export const WsSnapshotMessageSchema = z
     demo_mode: z.boolean(),
     vehicles: z.array(VehicleSchema),
     stations: z.array(StationSchema),
+    auto_restarted: z.boolean().optional(),
   })
   .strict();
 export type WsSnapshotMessage = z.infer<typeof WsSnapshotMessageSchema>;

@@ -46,7 +46,7 @@ function createMap(el: HTMLDivElement): L.Map {
   L.control.zoom({ zoomInTitle: "Yakınlaştır", zoomOutTitle: "Uzaklaştır" }).addTo(map);
   map.attributionControl.setPrefix(false);
   fitCorridor(map);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: "&copy; OpenStreetMap",
     errorTileUrl: OFFLINE_FALLBACK_TILE,
   }).addTo(map);
