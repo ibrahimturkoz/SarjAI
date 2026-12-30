@@ -9,5 +9,5 @@
 - Arayüz: sekmeli panel (`hooks/use-dashboard.ts`), istasyon listesi, yolculuk özeti; stiller `tokens.css`, metinler `lib/labels.ts`
 - CI: Node 24 + jsdom 31, gitleaks CLI ve Docker duman testi; `main` henüz `develop` ile birleştirilmedi
 - Yayın (`feat/deploy`): `Dockerfile` + `render.yaml` (Render free, `develop`); `PUBLIC_MODE=true` ziyaretçi başına oturum (`api/sessions.py`, `api/public_gateway.py`)
-- Dokümantasyon haritası: `docs/README.md`; kurulum ve API uçları `README.md` içinde
+- Dokümantasyon: `docs/README.md`; sunum `docs/SarjAI_Web_Sunum.html`; kurulum/API `README.md`
 - Açık riskler: Bolu demosu konumu/gerekçesi; `route_plan` öneriden bağımsız hesaplanır (arayüzde ayrı plan olarak gösterilir)

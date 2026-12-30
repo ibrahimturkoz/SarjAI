@@ -280,7 +280,7 @@ Güvenlik özeti: CORS ve WebSocket için `*` yasaktır; CSP, `X-Frame-Options: 
 
 ## Dokümantasyon ve lisans
 
-[`docs/README.md`](docs/README.md) · [`docs/guides/DEMO_KILAVUZU.md`](docs/guides/DEMO_KILAVUZU.md) · [`docs/guides/PROJE_RAPORU.md`](docs/guides/PROJE_RAPORU.md) · [`docs/schema.md`](docs/schema.md) · [`docs/CONTEXT.md`](docs/CONTEXT.md) · [`RULES.md`](RULES.md) · [`ROADMAP.md`](ROADMAP.md)
+[`docs/README.md`](docs/README.md) · [`docs/SarjAI_Web_Sunum.html`](docs/SarjAI_Web_Sunum.html) · [`docs/guides/DEMO_KILAVUZU.md`](docs/guides/DEMO_KILAVUZU.md) · [`docs/guides/PROJE_RAPORU.md`](docs/guides/PROJE_RAPORU.md) · [`docs/schema.md`](docs/schema.md) · [`docs/CONTEXT.md`](docs/CONTEXT.md) · [`RULES.md`](RULES.md) · [`ROADMAP.md`](ROADMAP.md)
 
 Depoda henüz bir `LICENSE` dosyası yoktur. Lisans türü proje sahibi tarafından belirlenecektir.
 

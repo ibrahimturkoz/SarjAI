@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ŞarjAI — Sunum</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      .slide-view { display: block !important; page-break-after: always; min-height: 92vh; padding: 2rem !important; }
+      body { background: var(--background) !important; }
+    }
+    .slide-enter {
+      animation: fadeSlide 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex flex-col justify-between p-4 sm:p-6 md:p-8 select-none">
+
+  <!-- Top Navigation Chrome -->
+  <header class="no-print max-w-6xl w-full mx-auto flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border)]">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-sm shadow-sm">
+        ⚡
+      </div>
+      <div>
+        <span class="font-semibold text-sm tracking-tight">ŞarjAI</span>
+        <span class="text-xs text-[var(--muted-foreground)] ml-2">5 Slayt Sunum</span>
+      </div>
+    </div>
+
+    <!-- Slide Dots / Quick Jump -->
+    <nav class="flex items-center gap-1.5 overflow-x-auto" aria-label="Slayt seçimi">
+      <button onclick="goToSlide(0)" id="tab-0" class="px-2.5 py-1 rounded-md text-xs font-medium transition-colors">1. ŞarjAI</button>
+      <button onclick="goToSlide(1)" id="tab-1" class="px-2.5 py-1 rounded-md text-xs font-medium transition-colors">2. Problem</button>
+      <button onclick="goToSlide(2)" id="tab-2" class="px-2.5 py-1 rounded-md text-xs font-medium transition-colors">3. Çözüm</button>
+      <button onclick="goToSlide(3)" id="tab-3" class="px-2.5 py-1 rounded-md text-xs font-medium transition-colors">4. Canlı demo</button>
+      <button onclick="goToSlide(4)" id="tab-4" class="px-2.5 py-1 rounded-md text-xs font-medium transition-colors">5. Kapanış</button>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <button onclick="window.print()" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:opacity-80 text-xs font-medium transition">
+        PDF / Yazdır
+      </button>
+      <button onclick="toggleFullScreen()" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 text-xs font-medium transition">
+        Tam Ekran
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Slide Stage -->
+  <main class="max-w-6xl w-full mx-auto my-auto py-6 flex-1 flex items-center">
+
+    <!-- SLAYT 1 — ŞarjAI -->
+    <section id="slide-0" class="slide-view slide-enter w-full bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 sm:p-10 md:p-14 shadow-sm relative overflow-hidden">
+      <div class="flex items-center justify-between mb-6">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+          SLAYT 01 / 05
+        </span>
+        <span class="text-xs font-mono text-[var(--muted-foreground)]">O-4 / D-750</span>
+      </div>
+
+      <div class="space-y-3 mb-10">
+        <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-[var(--foreground)]">
+          ŞarjAI
+        </h1>
+        <p class="text-xl sm:text-2xl font-medium text-[var(--primary)]">
+          İstanbul–Ankara EV şarj ve rota asistanı
+        </p>
+      </div>
+
+      <!-- Featured Driver Question Card -->
+      <div class="p-5 sm:p-6 rounded-xl bg-[var(--background)] border-l-4 border-[var(--primary)] border-y border-r border-y-[var(--border)] border-r-[var(--border)] mb-8">
+        <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)] mb-1.5">
+          Sürücü sorusu
+        </div>
+        <div class="text-xl sm:text-2xl font-bold text-[var(--foreground)]">
+          Varır mıyım? Nerede durayım? Neden?
+        </div>
+      </div>
+
+      <!-- 3 Spec Metrics -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="p-4 sm:p-5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+          <div class="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)] mb-2">
+            <span>🛣️</span> Koridor
+          </div>
+          <div class="text-lg font-bold font-mono text-[var(--foreground)]">
+            O-4 / D-750
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+          <div class="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)] mb-2">
+            <span>⚙️</span> Simülasyon
+          </div>
+          <div class="text-lg font-bold text-[var(--foreground)]">
+            50 istasyon, 5 araç, <span class="font-mono">seed 42</span>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+          <div class="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)] mb-2">
+            <span>🔌</span> Demo
+          </div>
+          <div class="text-lg font-bold text-[var(--foreground)]">
+            internet ve API anahtarı gerekmez
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLAYT 2 — Problem -->
+    <section id="slide-1" class="slide-view slide-enter hidden w-full bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 sm:p-10 md:p-14 shadow-sm">
+      <div class="flex items-center justify-between mb-6">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+          SLAYT 02 / 05 — PROBLEM
+        </span>
+      </div>
+
+      <div class="space-y-2 mb-8">
+        <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--foreground)]">
+          Problem
+        </h2>
+        <p class="text-lg sm:text-xl font-medium text-[var(--error)]">
+          Klasik EV hesabı sürücüyü yanıltır
+        </p>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--background)]">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-[var(--border)] bg-[var(--secondary)]">
+              <th class="py-3.5 px-5 text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)] w-2/5">
+                Yaygın varsayım
+              </th>
+              <th class="py-3.5 px-5 text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)] w-3/5">
+                Sonuç
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border)] text-sm sm:text-base">
+            <tr class="hover:bg-[var(--card)] transition-colors">
+              <td class="py-4 px-5 font-semibold text-[var(--foreground)]">Sabit WLTP menzil</td>
+              <td class="py-4 px-5 text-[var(--muted-foreground)]">Bolu tırmanışı ve soğuk hava hesaba katılmaz</td>
+            </tr>
+            <tr class="hover:bg-[var(--card)] transition-colors">
+              <td class="py-4 px-5 font-semibold text-[var(--foreground)]">Doğrusal şarj süresi</td>
+              <td class="py-4 px-5 text-[var(--muted-foreground)]">%80 sonrası yavaşlama yok sayılır</td>
+            </tr>
+            <tr class="hover:bg-[var(--card)] transition-colors">
+              <td class="py-4 px-5 font-semibold text-[var(--foreground)]">Anlık doluluk</td>
+              <td class="py-4 px-5 text-[var(--muted-foreground)]">Varınca kuyruk oluşabilir</td>
+            </tr>
+            <tr class="hover:bg-[var(--card)] transition-colors">
+              <td class="py-4 px-5 font-semibold text-[var(--foreground)]">Tek rota</td>
+              <td class="py-4 px-5 text-[var(--muted-foreground)]">En hızlı, en ucuz ve en güvenli ayrılmaz</td>
+            </tr>
+            <tr class="hover:bg-[var(--card)] transition-colors">
+              <td class="py-4 px-5 font-semibold text-[var(--foreground)]">Kara kutu öneri</td>
+              <td class="py-4 px-5 text-[var(--muted-foreground)]">Sürücü “neden?” sorusuna cevap alamaz</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SLAYT 3 — Çözüm -->
+    <section id="slide-2" class="slide-view slide-enter hidden w-full bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 sm:p-10 md:p-14 shadow-sm">
+      <div class="flex items-center justify-between mb-6">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+          SLAYT 03 / 05 — ÇÖZÜM
+        </span>
+      </div>
+
+      <div class="space-y-2 mb-8">
+        <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--foreground)]">
+          Çözüm
+        </h2>
+        <p class="text-lg sm:text-xl font-medium text-[var(--primary)]">
+          Beş katman, tek karar
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex items-center gap-4 p-4 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+          <div class="w-9 h-9 shrink-0 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-mono font-bold text-sm flex items-center justify-center">
+            01
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-baseline sm:gap-2">
+            <span class="font-bold text-base sm:text-lg text-[var(--foreground)]">Dinamik menzil:</span>
+            <span class="text-sm sm:text-base text-[var(--muted-foreground)]">hız, eğim, sıcaklık, yağış</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 p-4 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+          <div class="w-9 h-9 shrink-0 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-mono font-bold text-sm flex items-center justify-center">
+            02
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-baseline sm:gap-2">
+            <span class="font-bold text-base sm:text-lg text-[var(--foreground)]">CC-CV şarj:</span>
+            <span class="text-sm sm:text-base text-[var(--muted-foreground)]">%80 SoC sonrası güç düşer</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 p-4 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+          <div class="w-9 h-9 shrink-0 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-mono font-bold text-sm flex items-center justify-center">
+            03
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-baseline sm:gap-2">
+            <span class="font-bold text-base sm:text-lg text-[var(--foreground)]">Varış anı bekleme:</span>
+            <span class="text-sm sm:text-base text-[var(--muted-foreground)]">saat, gün, kuyruk</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 p-4 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+          <div class="w-9 h-9 shrink-0 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-mono font-bold text-sm flex items-center justify-center">
+            04
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-baseline sm:gap-2">
+            <span class="font-bold text-base sm:text-lg text-[var(--foreground)]">Üç strateji:</span>
+            <span class="text-sm sm:text-base text-[var(--muted-foreground)]">En Hızlı / En Ekonomik / En Güvenli</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 p-4 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+          <div class="w-9 h-9 shrink-0 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-mono font-bold text-sm flex items-center justify-center">
+            05
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-baseline sm:gap-2">
+            <span class="font-bold text-base sm:text-lg text-[var(--foreground)]">Açıklama:</span>
+            <span class="text-sm sm:text-base text-[var(--muted-foreground)]">en az 3 aday + gerekçe + karar kaydı</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLAYT 4 — Canlı demo -->
+    <section id="slide-3" class="slide-view slide-enter hidden w-full bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 sm:p-10 md:p-14 shadow-sm">
+      <div class="flex items-center justify-between mb-6">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+          SLAYT 04 / 05 — CANLI DEMO
+        </span>
+      </div>
+
+      <div class="space-y-2 mb-8">
+        <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--foreground)]">
+          Canlı demo
+        </h2>
+        <p class="text-lg sm:text-xl font-medium text-[var(--primary)]">
+          Üç olay, üç kanıt
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <!-- Event 1 -->
+        <div class="p-5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex flex-col justify-between">
+          <div>
+            <div class="inline-block px-2.5 py-0.5 rounded text-xs font-mono font-semibold bg-[var(--secondary)] text-[var(--foreground)] mb-3">
+              OLAY 01
+            </div>
+            <h3 class="text-lg font-bold text-[var(--foreground)] mb-2">
+              Normal Seyir
+            </h3>
+            <p class="text-sm sm:text-base text-[var(--muted-foreground)]">
+              En Hızlı öneri, 3 aday, gerekçe
+            </p>
+          </div>
+        </div>
+
+        <!-- Event 2 -->
+        <div class="p-5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex flex-col justify-between">
+          <div>
+            <div class="inline-block px-2.5 py-0.5 rounded text-xs font-mono font-semibold bg-[var(--secondary)] text-[var(--warning)] mb-3">
+              OLAY 02
+            </div>
+            <h3 class="text-lg font-bold text-[var(--foreground)] mb-2">
+              Bolu Dağı'nda Kritik Batarya
+            </h3>
+            <p class="text-sm sm:text-base text-[var(--muted-foreground)]">
+              batarya %14, En Güvenli durak
+            </p>
+          </div>
+        </div>
+
+        <!-- Event 3 -->
+        <div class="p-5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex flex-col justify-between">
+          <div>
+            <div class="inline-block px-2.5 py-0.5 rounded text-xs font-mono font-semibold bg-[var(--secondary)] text-[var(--error)] mb-3">
+              OLAY 03
+            </div>
+            <h3 class="text-lg font-bold text-[var(--foreground)] mb-2">
+              İstasyon Arızası
+            </h3>
+            <p class="text-sm sm:text-base text-[var(--muted-foreground)]">
+              hedef durak kapanır, rota yenilenir
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sonra Banner -->
+      <div class="p-5 rounded-xl bg-[var(--background)] border-l-4 border-[var(--primary)] border-y border-r border-y-[var(--border)] border-r-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-[var(--secondary)] text-[var(--foreground)] font-semibold">Sonra</span>
+          <span class="text-base sm:text-lg font-bold text-[var(--foreground)]">
+            Karar Geçmişi → replay ve sefer raporu
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLAYT 5 — Kapanış -->
+    <section id="slide-4" class="slide-view slide-enter hidden w-full bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 sm:p-10 md:p-14 shadow-sm">
+      <div class="flex items-center justify-between mb-6">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+          SLAYT 05 / 05 — KAPANIŞ
+        </span>
+      </div>
+
+      <div class="space-y-2 mb-8">
+        <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--foreground)]">
+          Kapanış
+        </h2>
+        <p class="text-lg sm:text-xl font-medium text-[var(--primary)]">
+          Kanıtlanan özellikler
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div class="p-5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+          <div class="text-xs font-mono text-[var(--success)] font-bold mb-2">✓ KANIT 01</div>
+          <p class="text-base sm:text-lg font-semibold text-[var(--foreground)]">
+            Olaydan yeni öneriye hedef: 5 saniye içinde
+          </p>
+        </div>
+
+        <div class="p-5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+          <div class="text-xs font-mono text-[var(--success)] font-bold mb-2">✓ KANIT 02</div>
+          <p class="text-base sm:text-lg font-semibold text-[var(--foreground)]">
+            LLM kapalıyken kural motoru devam eder
+          </p>
+        </div>
+
+        <div class="p-5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+          <div class="text-xs font-mono text-[var(--success)] font-bold mb-2">✓ KANIT 03</div>
+          <p class="text-base sm:text-lg font-semibold text-[var(--foreground)]">
+            Her karar zaman damgalı ve değiştirilemez kayda yazılır
+          </p>
+        </div>
+      </div>
+
+      <!-- Boundary Box -->
+      <div class="p-5 rounded-xl bg-[var(--background)] border-l-4 border-[var(--warning)] border-y border-r border-y-[var(--border)] border-r-[var(--border)]">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+          <span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-[var(--secondary)] text-[var(--warning)] font-bold w-fit">
+            Sınır
+          </span>
+          <span class="text-base sm:text-lg font-semibold text-[var(--foreground)]">
+            gerçek araç, canlı trafik ve operatör verisi yok
+          </span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Controls -->
+  <footer class="no-print max-w-6xl w-full mx-auto pt-4 border-t border-[var(--border)] flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+    <div>
+      Klavye: <kbd class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono">←</kbd> <kbd class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono">→</kbd> ile geçiş yapabilirsiniz
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="prevSlide()" id="btn-prev" class="px-3.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium hover:opacity-80 disabled:opacity-40 transition">
+        ← Önceki
+      </button>
+      <button onclick="nextSlide()" id="btn-next" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 disabled:opacity-40 transition">
+        Sonraki →
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    let current = 0;
+    const total = 5;
+
+    function updateUI() {
+      for (let i = 0; i < total; i++) {
+        const slide = document.getElementById('slide-' + i);
+        const tab = document.getElementById('tab-' + i);
+        if (i === current) {
+          slide.classList.remove('hidden');
+          tab.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors';
+        } else {
+          slide.classList.add('hidden');
+          tab.className = 'px-2.5 py-1 rounded-md text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors';
+        }
+      }
+      document.getElementById('btn-prev').disabled = current === 0;
+      document.getElementById('btn-next').disabled = current === total - 1;
+    }
+
+    function goToSlide(idx) {
+      if (idx >= 0 && idx < total) {
+        current = idx;
+        updateUI();
+      }
+    }
+
+    function nextSlide() {
+      if (current < total - 1) goToSlide(current + 1);
+    }
+
+    function prevSlide() {
+      if (current > 0) goToSlide(current - 1);
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        prevSlide();
+      }
+    });
+
+    updateUI();
+  </script>
+</body>
+</html>
