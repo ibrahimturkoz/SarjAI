@@ -1,4 +1,4 @@
-import type { RouteWaypoint } from "./schemas";
+import type { RouteWaypoint } from "../schemas/common";
 
 export type LatLon = [number, number];
 

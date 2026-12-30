@@ -13,12 +13,12 @@ import {
   DEFAULT_GUIDED_PRESETS,
   fetchGuidedDemoPresets,
   runGuidedDemoPreset,
-} from "../lib/demo-client";
+} from "../api/demo-client";
 import type {
   GuidedDemoPresetId,
   GuidedDemoPresetInfo,
   GuidedDemoRunResponse,
-} from "../lib/demo-schemas";
+} from "../schemas/demo";
 import { DEMO_COPY, errorText } from "../lib/labels";
 
 export interface GuidedDemoPanelProps {

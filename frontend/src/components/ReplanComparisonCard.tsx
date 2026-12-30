@@ -5,7 +5,7 @@ import {
   History,
   RefreshCw,
 } from "lucide-react";
-import type { ReplanComparison, ReplanTrigger } from "../lib/agent-schemas";
+import type { ReplanComparison, ReplanTrigger } from "../schemas/agent";
 import { REASON_LABELS, STRATEGY_LABELS, humanize } from "../lib/labels";
 
 export interface ReplanComparisonCardProps {

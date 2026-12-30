@@ -4,7 +4,7 @@ import {
   type AuditCategory,
   type AuditEventListResponse,
   type AuditExportFormat,
-} from "./audit-schemas";
+} from "../schemas/audit";
 
 export interface FetchAuditEventsParams {
   vehicleId?: string | null;

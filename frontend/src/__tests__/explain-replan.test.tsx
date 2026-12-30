@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { StrategySelector } from "../components/StrategySelector";
 import { DashboardReadyView } from "../features/DashboardReadyView";
 import { XaiExplainPanel } from "../features/XaiExplainPanel";
-import type { ActiveExplainPlan } from "../lib/agent-client";
-import type { Station } from "../lib/schemas";
+import type { ActiveExplainPlan } from "../api/agent-client";
+import type { Station } from "../schemas/common";
 import {
   REPLAN_TEST_STATIONS,
   REPLAN_TEST_VEHICLES,

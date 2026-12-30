@@ -6,15 +6,15 @@ import {
   AuditReplayBar,
 } from "../components/AuditEventCard";
 import { CardHeader, EmptyNotice, ErrorNotice, LoadingNotice } from "../components/ui";
-import { fetchTripAuditExport, triggerBrowserDownload } from "../lib/audit-client";
+import { fetchTripAuditExport, triggerBrowserDownload } from "../api/audit-client";
 import type {
   AuditCategory,
   AuditEventRecord,
   AuditExportFormat,
-} from "../lib/audit-schemas";
+} from "../schemas/audit";
 import { buildNameLookup, errorText } from "../lib/labels";
-import type { Station, Vehicle } from "../lib/schemas";
-import { useAuditTrail } from "../lib/use-audit-trail";
+import type { Station, Vehicle } from "../schemas/common";
+import { useAuditTrail } from "../hooks/use-audit-trail";
 
 export interface AuditTimelinePanelProps {
   vehicles: readonly Vehicle[];

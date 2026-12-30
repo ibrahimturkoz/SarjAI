@@ -1,17 +1,21 @@
 import { useCallback, useEffect, useState } from "react";
-import { errorText } from "./labels";
-import type { RoutingStrategy, WsDeltaMessage, WsSnapshotMessage } from "./schemas";
+import { errorText } from "../lib/labels";
+import type {
+  RoutingStrategy,
+  WsDeltaMessage,
+  WsSnapshotMessage,
+} from "../schemas/common";
 import {
   fetchSimulationControl,
   fetchVehicleTelemetryProfile,
   postSimulationControl,
-} from "./telemetry-client";
+} from "../api/telemetry-client";
 import type {
   SimulationControlRequest,
   SimulationControlState,
   SimulationSpeed,
   VehicleTelemetryProfile,
-} from "./telemetry-schemas";
+} from "../schemas/telemetry";
 
 export interface UseSimulationControlOptions {
   tick: number;

@@ -1,7 +1,7 @@
 import type { KeyboardEvent, ReactNode } from "react";
 import { Car, History, LayoutDashboard, LineChart, type LucideIcon } from "lucide-react";
 
-import type { DashboardTab } from "../lib/use-dashboard";
+import type { DashboardTab } from "../hooks/use-dashboard";
 
 const TABS: readonly { id: DashboardTab; label: string; Icon: LucideIcon }[] = [
   { id: "overview", label: "Genel Bakış", Icon: LayoutDashboard },

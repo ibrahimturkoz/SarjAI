@@ -14,7 +14,7 @@ import {
   type ReplanTrigger,
   type ScoredStation,
   type ToolCallRecord,
-} from "./agent-schemas";
+} from "../schemas/agent";
 import type {
   Recommendation,
   RoutePlanResponse,
@@ -22,7 +22,7 @@ import type {
   RoutingStrategy,
   Station,
   Vehicle,
-} from "./schemas";
+} from "../schemas/common";
 
 export interface ActiveExplainPlan {
   vehicleId: string;

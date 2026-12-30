@@ -2,8 +2,8 @@ import type {
   AgentRecommendResponse,
   AgentReplanResponse,
   ScoredStation,
-} from "../lib/agent-schemas";
-import type { Station, Vehicle } from "../lib/schemas";
+} from "../schemas/agent";
+import type { Station, Vehicle } from "../schemas/common";
 
 export const REPLAN_TEST_VEHICLES: Vehicle[] = [
   {

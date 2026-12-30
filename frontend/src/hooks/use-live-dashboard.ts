@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { applyDelta, applySnapshot, type LiveDashboardState } from "./live-state";
+import { applyDelta, applySnapshot, type LiveDashboardState } from "../lib/live-state";
 import {
   WsSnapshotMessageSchema,
   type WsDeltaMessage,
   type WsServerMessage,
   type WsSnapshotMessage,
-} from "./schemas";
-import { connectLiveStream, type ConnectionState } from "./ws-client";
+} from "../schemas/common";
+import { connectLiveStream, type ConnectionState } from "../api/ws-client";
 
 export type ViewState = "loading" | "empty" | "error" | "ready";
 

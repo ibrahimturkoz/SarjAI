@@ -3,7 +3,6 @@
 .venv
 .env
 docs
-templates
 **/node_modules
 **/dist
 **/__pycache__

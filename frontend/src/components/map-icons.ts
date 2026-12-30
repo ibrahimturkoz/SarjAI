@@ -1,6 +1,6 @@
 import L from "leaflet";
 import type { StationCluster } from "../lib/clustering";
-import type { OperationalStatus, Vehicle } from "../lib/schemas";
+import type { OperationalStatus, Vehicle } from "../schemas/common";
 
 export const COMPACT_ZOOM = 9;
 

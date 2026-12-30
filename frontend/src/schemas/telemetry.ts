@@ -4,7 +4,7 @@ import {
   RoutingStrategySchema,
   WsDeltaMessageSchema,
   WsSnapshotMessageSchema,
-} from "./schemas";
+} from "./common";
 
 export const SimulationSpeedSchema = z.union([z.literal(1), z.literal(2), z.literal(5)]);
 export type SimulationSpeed = z.infer<typeof SimulationSpeedSchema>;

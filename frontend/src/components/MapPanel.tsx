@@ -1,6 +1,6 @@
 import { Component, Suspense, lazy, type ReactNode } from "react";
 import { Map as MapIcon } from "lucide-react";
-import type { MapFocus } from "../lib/use-dashboard";
+import type { MapFocus } from "../hooks/use-dashboard";
 import type { LiveMapProps } from "./LiveMap";
 import { MapRouteLegend } from "./MapRouteLegend";
 import { CardHeader, EmptyNotice, ErrorNotice } from "./ui";

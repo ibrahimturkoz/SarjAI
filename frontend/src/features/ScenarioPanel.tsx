@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { CardHeader, ErrorNotice } from "../components/ui";
 import { STATUS_LABELS, errorText } from "../lib/labels";
-import type { Scenario, ScenarioType, Station, Vehicle } from "../lib/schemas";
+import type { Scenario, ScenarioType, Station, Vehicle } from "../schemas/common";
 
 export interface ScenarioPanelProps {
   vehicles: Vehicle[];

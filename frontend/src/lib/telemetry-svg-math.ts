@@ -1,6 +1,6 @@
-import type { ChargingCurvePoint } from "./schemas";
+import type { ChargingCurvePoint } from "../schemas/common";
 import { TAPER_KNEE_SOC } from "./telemetry-curves";
-import type { CorridorElevationPoint } from "./telemetry-schemas";
+import type { CorridorElevationPoint } from "../schemas/telemetry";
 
 export const SVG_W = 620;
 export const SVG_H = 240;

@@ -1,4 +1,4 @@
-import type { RoutingStrategy } from "./schemas";
+import type { RoutingStrategy } from "../schemas/common";
 import {
   SimulationControlRequestSchema,
   SimulationControlResponseSchema,
@@ -8,7 +8,7 @@ import {
   type SimulationControlResponse,
   type SimulationControlState,
   type VehicleTelemetryProfile,
-} from "./telemetry-schemas";
+} from "../schemas/telemetry";
 
 export async function fetchSimulationControl(): Promise<SimulationControlState> {
   const response = await fetch("/api/simulation/control");

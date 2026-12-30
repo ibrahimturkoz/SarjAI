@@ -1,6 +1,6 @@
 import { AlertTriangle, CheckCircle2, Clock, type LucideIcon } from "lucide-react";
 import { STATUS_LABELS } from "../lib/labels";
-import type { OperationalStatus } from "../lib/schemas";
+import type { OperationalStatus } from "../schemas/common";
 
 export const STATUS_META: Record<
   OperationalStatus,

@@ -5,7 +5,7 @@ import {
   RoutePlanResponseSchema,
   RouteWaypointSchema,
   RoutingStrategySchema,
-} from "./schemas";
+} from "./common";
 
 export const AgentEventTypeSchema = z.enum([
   "manual_replan",

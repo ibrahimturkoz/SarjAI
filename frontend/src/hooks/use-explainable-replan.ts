@@ -7,13 +7,13 @@ import {
   replanFor,
   toPreviousPlanSnapshot,
   type ActiveExplainPlan,
-} from "./agent-client";
+} from "../api/agent-client";
 import type {
   AgentEventType,
   AgentRecommendResponse,
   AgentReplanResponse,
-} from "./agent-schemas";
-import type { RoutingStrategy, Station, Vehicle } from "./schemas";
+} from "../schemas/agent";
+import type { RoutingStrategy, Station, Vehicle } from "../schemas/common";
 import { elapsedSince, usePlanRunner, type PlanUiState } from "./use-plan-runner";
 
 export type { PlanUiState };

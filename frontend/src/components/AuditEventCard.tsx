@@ -9,11 +9,7 @@ import {
   ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
-import type {
-  AuditCategory,
-  AuditEventRecord,
-  AuditSeverity,
-} from "../lib/audit-schemas";
+import type { AuditCategory, AuditEventRecord, AuditSeverity } from "../schemas/audit";
 import { humanize, type NameLookup } from "../lib/labels";
 
 export const AUDIT_CATEGORY_LABELS: Record<AuditCategory, string> = {

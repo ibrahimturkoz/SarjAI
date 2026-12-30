@@ -1,8 +1,12 @@
 .env
 __pycache__/
+*.py[cod]
 node_modules/
 .venv/
 dist/
+coverage/
+htmlcov/
+.coverage
 *.log
 .mypy_cache/
 .pytest_cache/
@@ -12,3 +16,7 @@ dist/
 *.sqlite3-wal
 *.sqlite3-shm
 *.db
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/

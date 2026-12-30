@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Gauge, Pause, Play, RotateCcw, StepForward } from "lucide-react";
-import type { SimulationControlState, SimulationSpeed } from "../lib/telemetry-schemas";
+import type { SimulationControlState, SimulationSpeed } from "../schemas/telemetry";
 import { CardHeader, ErrorNotice } from "./ui";
 
 const SPEED_OPTIONS: readonly SimulationSpeed[] = [1, 2, 5];

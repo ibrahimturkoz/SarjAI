@@ -3,11 +3,11 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { Maximize2 } from "lucide-react";
 import { CORRIDOR_LINE, toRoutePath } from "../lib/corridor-path";
-import type { RouteWaypoint, Station, Vehicle } from "../lib/schemas";
+import type { RouteWaypoint, Station, Vehicle } from "../schemas/common";
 import { stopIcon } from "./map-icons";
 import { stationSpecs, syncMarkers, vehicleSpecs, type MarkerStore } from "./map-markers";
 
-import type { MapFocus } from "../lib/use-dashboard";
+import type { MapFocus } from "../hooks/use-dashboard";
 
 export interface LiveMapProps {
   stations: Station[];

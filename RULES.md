@@ -67,4 +67,4 @@ Kurallar:
 - MUST: `main` korumalıdır; doğrudan push yok; PR + CI yeşil zorunlu.
 - MUST: Commit biçimi **Conventional Commits**: `feat(agent): çoklu istasyon karşılaştırması`.
 - MUST: Branch adı: `phase/N-ad` ve kısa ömürlü `feat/…`, `fix/…`.
-- Ayrıntı: `docs/BRANCH_STRATEJISI.md`
+- Ayrıntı: `docs/guides/BRANCH_STRATEJISI.md`

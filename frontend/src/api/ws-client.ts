@@ -1,11 +1,11 @@
-import { createRafBatcher } from "./live-state";
+import { createRafBatcher } from "../lib/live-state";
 import {
   WsDeltaMessageSchema,
   WsServerMessageSchema,
   type Scenario,
   type WsDeltaMessage,
   type WsServerMessage,
-} from "./schemas";
+} from "../schemas/common";
 
 export type ConnectionState = "connecting" | "live" | "offline" | "error";
 

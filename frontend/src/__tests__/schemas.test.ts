@@ -2,17 +2,17 @@ import { describe, expect, it } from "vitest";
 import {
   AgentRecommendResponseSchema,
   AgentReplanResponseSchema,
-} from "../lib/agent-schemas";
+} from "../schemas/agent";
 import {
   SimulationControlRequestSchema,
   SimulationControlStateSchema,
-} from "../lib/telemetry-schemas";
+} from "../schemas/telemetry";
 import {
   RecommendationSchema,
   RoutePlanResponseSchema,
   StationSchema,
   VehicleSchema,
-} from "../lib/schemas";
+} from "../schemas/common";
 
 describe("Frontend Zod şema doğrulamaları", () => {
   it("geçerli Vehicle verisini kabul eder ve sınır dışı bataryayı reddeder", () => {

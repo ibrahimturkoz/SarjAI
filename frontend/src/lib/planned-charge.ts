@@ -1,5 +1,5 @@
-import type { ScoredStation } from "./agent-schemas";
-import type { ChargingEstimate } from "./schemas";
+import type { ScoredStation } from "../schemas/agent";
+import type { ChargingEstimate } from "../schemas/common";
 import { TAPER_KNEE_SOC, integrateCcCvSlices, thermalDerating } from "./telemetry-curves";
 
 export interface PlannedCharge {

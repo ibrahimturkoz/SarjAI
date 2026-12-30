@@ -2,10 +2,10 @@ import { useState } from "react";
 import { AppStateScreen, OfflineBanner, TopBar } from "./components/AppShell";
 import { DashboardReadyView } from "./features/DashboardReadyView";
 import type { LiveDashboardState } from "./lib/live-state";
-import type { Scenario } from "./lib/schemas";
-import { useLiveDashboard, type ViewState } from "./lib/use-live-dashboard";
-import { useTheme } from "./lib/use-theme";
-import { postScenarioTrigger } from "./lib/ws-client";
+import type { Scenario } from "./schemas/common";
+import { useLiveDashboard, type ViewState } from "./hooks/use-live-dashboard";
+import { useTheme } from "./hooks/use-theme";
+import { postScenarioTrigger } from "./api/ws-client";
 
 export type { ViewState };
 

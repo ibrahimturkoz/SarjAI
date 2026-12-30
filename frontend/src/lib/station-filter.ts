@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { locateOnCorridor } from "./location";
-import type { OperationalStatus, Station } from "./schemas";
+import type { OperationalStatus, Station } from "../schemas/common";
 
 export const StationQuerySchema = z.string().max(60);
 export type StationSort = "route" | "price" | "power";

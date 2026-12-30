@@ -1,4 +1,4 @@
-import type { OperationalStatus, Station } from "./schemas";
+import type { OperationalStatus, Station } from "../schemas/common";
 
 export interface StationCluster {
   id: string;

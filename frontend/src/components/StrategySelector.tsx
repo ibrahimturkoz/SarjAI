@@ -1,7 +1,7 @@
 import type { KeyboardEvent } from "react";
 import { Coins, ShieldCheck, Zap, type LucideIcon } from "lucide-react";
 import { STRATEGY_LABELS } from "../lib/labels";
-import type { RoutingStrategy } from "../lib/schemas";
+import type { RoutingStrategy } from "../schemas/common";
 
 export interface StrategySelectorProps {
   value: RoutingStrategy;

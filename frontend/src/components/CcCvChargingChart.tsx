@@ -1,5 +1,5 @@
 import { BatteryCharging, TrendingDown } from "lucide-react";
-import type { ChargingEstimate } from "../lib/schemas";
+import type { ChargingEstimate } from "../schemas/common";
 import {
   SVG_H,
   SVG_PAD,

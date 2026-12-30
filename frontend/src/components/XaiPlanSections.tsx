@@ -1,6 +1,6 @@
 import { CheckCircle2, Sparkles } from "lucide-react";
-import { findWinner, type ActiveExplainPlan } from "../lib/agent-client";
-import type { ReasoningStage, ReasoningStep } from "../lib/agent-schemas";
+import { findWinner, type ActiveExplainPlan } from "../api/agent-client";
+import type { ReasoningStage, ReasoningStep } from "../schemas/agent";
 import { humanize, uniqueRationale } from "../lib/labels";
 import { Metric } from "./ui";
 

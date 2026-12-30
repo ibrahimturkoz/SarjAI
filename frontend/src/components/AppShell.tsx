@@ -10,8 +10,8 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import type { ViewState } from "../lib/use-live-dashboard";
-import type { ConnectionState } from "../lib/ws-client";
+import type { ViewState } from "../hooks/use-live-dashboard";
+import type { ConnectionState } from "../api/ws-client";
 
 const CONNECTION_META: Record<
   ConnectionState,

@@ -5,8 +5,8 @@ import {
   AuditEventRecordSchema,
   TripAuditReportSchema,
   type AuditEventRecord,
-} from "../lib/audit-schemas";
-import type { Vehicle } from "../lib/schemas";
+} from "../schemas/audit";
+import type { Vehicle } from "../schemas/common";
 
 const SAMPLE_VEHICLES: Vehicle[] = [
   {

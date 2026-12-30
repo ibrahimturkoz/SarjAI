@@ -8,9 +8,9 @@ import {
   DecisionSummarySection,
   ReasoningChainList,
 } from "../components/XaiPlanSections";
-import type { ActiveExplainPlan } from "../lib/agent-client";
-import type { RoutingStrategy, Vehicle } from "../lib/schemas";
-import type { PlanUiState } from "../lib/use-explainable-replan";
+import type { ActiveExplainPlan } from "../api/agent-client";
+import type { RoutingStrategy, Vehicle } from "../schemas/common";
+import type { PlanUiState } from "../hooks/use-explainable-replan";
 
 export interface XaiExplainPanelProps {
   vehicles: Vehicle[];

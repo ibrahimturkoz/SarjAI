@@ -1,7 +1,7 @@
 import { Mountain, Zap } from "lucide-react";
 import { STRATEGY_LABELS } from "../lib/labels";
-import type { RoutingStrategy } from "../lib/schemas";
-import type { CorridorElevationPoint } from "../lib/telemetry-schemas";
+import type { RoutingStrategy } from "../schemas/common";
+import type { CorridorElevationPoint } from "../schemas/telemetry";
 import {
   SVG_H,
   SVG_PAD,

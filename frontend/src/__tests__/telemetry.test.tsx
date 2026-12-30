@@ -9,7 +9,7 @@ import {
   buildCorridorElevationPoints,
   buildLocalCcCvEstimate,
 } from "../lib/telemetry-curves";
-import { useSimulationControl } from "../lib/use-simulation-control";
+import { useSimulationControl } from "../hooks/use-simulation-control";
 import { makeScoredFixtures } from "./replan-fixtures";
 
 function ControlHarness({

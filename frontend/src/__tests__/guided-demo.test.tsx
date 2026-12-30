@@ -2,11 +2,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
 import { GuidedDemoPanel } from "../features/GuidedDemoPanel";
-import { DEFAULT_GUIDED_PRESETS } from "../lib/demo-client";
-import {
-  GuidedDemoRunResponseSchema,
-  type GuidedDemoRunResponse,
-} from "../lib/demo-schemas";
+import { DEFAULT_GUIDED_PRESETS } from "../api/demo-client";
+import { GuidedDemoRunResponseSchema, type GuidedDemoRunResponse } from "../schemas/demo";
 import {
   REPLAN_TEST_STATIONS,
   REPLAN_TEST_VEHICLES,

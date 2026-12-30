@@ -7,12 +7,12 @@ import type {
   RoutingStrategy,
   Station,
   Vehicle,
-} from "./schemas";
+} from "../schemas/common";
 import type {
   CorridorElevationPoint,
   SimulationControlState,
   VehicleTelemetryProfile,
-} from "./telemetry-schemas";
+} from "../schemas/telemetry";
 
 const ELEVATION_START_M = 35;
 const ELEVATION_GAIN_SCALE = 3.2;

@@ -1,5 +1,5 @@
 import { CheckCircle2, X } from "lucide-react";
-import type { GuidedDemoRunResponse } from "../lib/demo-schemas";
+import type { GuidedDemoRunResponse } from "../schemas/demo";
 import { DEMO_COPY, buildNameLookup, humanize, layerLabel } from "../lib/labels";
 
 export function DemoOutcome({

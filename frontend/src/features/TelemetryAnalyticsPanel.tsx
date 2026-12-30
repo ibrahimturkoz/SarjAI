@@ -2,17 +2,17 @@ import { useMemo } from "react";
 import { CcCvChargingChart } from "../components/CcCvChargingChart";
 import { CorridorSocElevationChart } from "../components/CorridorSocElevationChart";
 import { TripSummary } from "../components/TripSummary";
-import type { ScoredStation } from "../lib/agent-schemas";
+import type { ScoredStation } from "../schemas/agent";
 import { buildPlannedCharge } from "../lib/planned-charge";
 import type {
   RoutePlanResponse,
   RoutingStrategy,
   Station,
   Vehicle,
-} from "../lib/schemas";
+} from "../schemas/common";
 import { buildLocalTelemetryProfile } from "../lib/telemetry-curves";
-import type { SimulationControlState } from "../lib/telemetry-schemas";
-import { useRemoteProfile } from "../lib/use-simulation-control";
+import type { SimulationControlState } from "../schemas/telemetry";
+import { useRemoteProfile } from "../hooks/use-simulation-control";
 
 const NEUTRAL_CONTROL: SimulationControlState = {
   paused: false,

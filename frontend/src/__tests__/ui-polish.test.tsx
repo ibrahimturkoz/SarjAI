@@ -19,8 +19,8 @@ import {
 import { describeLocation, locateOnCorridor } from "../lib/location";
 import { buildPlannedCharge } from "../lib/planned-charge";
 import { filterStations } from "../lib/station-filter";
-import { useAuditTrail } from "../lib/use-audit-trail";
-import { useExplainableReplan } from "../lib/use-explainable-replan";
+import { useAuditTrail } from "../hooks/use-audit-trail";
+import { useExplainableReplan } from "../hooks/use-explainable-replan";
 import {
   REPLAN_TEST_STATIONS as STATIONS,
   REPLAN_TEST_VEHICLES as VEHICLES,

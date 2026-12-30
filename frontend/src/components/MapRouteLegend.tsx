@@ -1,5 +1,5 @@
 import { Car, History, Star } from "lucide-react";
-import type { OperationalStatus, RouteWaypoint, Station } from "../lib/schemas";
+import type { OperationalStatus, RouteWaypoint, Station } from "../schemas/common";
 import { STATUS_LABELS } from "../lib/labels";
 import { STATUS_META } from "./StatusBadge";
 

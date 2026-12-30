@@ -1,6 +1,6 @@
-import type { ReplanTriggerReason } from "./agent-schemas";
-import type { GuidedDemoPresetId } from "./demo-schemas";
-import type { OperationalStatus, RoutingStrategy } from "./schemas";
+import type { ReplanTriggerReason } from "../schemas/agent";
+import type { GuidedDemoPresetId } from "../schemas/demo";
+import type { OperationalStatus, RoutingStrategy } from "../schemas/common";
 
 export const STATUS_LABELS: Record<OperationalStatus, string> = {
   available: "Müsait",

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { fetchAuditEvents } from "./audit-client";
-import type { AuditCategory, AuditEventRecord } from "./audit-schemas";
-import { errorText } from "./labels";
+import { fetchAuditEvents } from "../api/audit-client";
+import type { AuditCategory, AuditEventRecord } from "../schemas/audit";
+import { errorText } from "../lib/labels";
 
 export type AuditPanelViewState = "loading" | "empty" | "error" | "ready";
 

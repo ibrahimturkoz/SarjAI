@@ -1,6 +1,6 @@
 import { AlertTriangle, Info, Navigation, Zap } from "lucide-react";
 import { STRATEGY_LABELS, formatDuration, humanize } from "../lib/labels";
-import type { RoutePlanResponse } from "../lib/schemas";
+import type { RoutePlanResponse } from "../schemas/common";
 import { CardHeader, EmptyNotice, LoadingNotice, Metric } from "./ui";
 
 export function TripSummary({

@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from "react";
-import type { ActiveExplainPlan } from "./agent-client";
-import { errorText } from "./labels";
+import type { ActiveExplainPlan } from "../api/agent-client";
+import { errorText } from "../lib/labels";
 
 export type PlanUiState = "idle" | "loading" | "ready" | "error";
 

@@ -9,7 +9,7 @@ import {
   useDashboard,
   type DashboardController,
   type DashboardReadyViewProps,
-} from "../lib/use-dashboard";
+} from "../hooks/use-dashboard";
 import { GuidedDemoPanel } from "./GuidedDemoPanel";
 import { ScenarioPanel } from "./ScenarioPanel";
 import { StationListPanel } from "./StationListPanel";

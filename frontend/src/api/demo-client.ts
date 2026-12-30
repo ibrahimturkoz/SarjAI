@@ -5,7 +5,7 @@ import {
   type GuidedDemoPresetId,
   type GuidedDemoPresetInfo,
   type GuidedDemoRunResponse,
-} from "./demo-schemas";
+} from "../schemas/demo";
 
 export const DEFAULT_GUIDED_PRESETS: readonly GuidedDemoPresetInfo[] = [
   {

@@ -4,7 +4,7 @@ import { VehicleCard } from "../components/VehicleCard";
 import { ScenarioPanel } from "../features/ScenarioPanel";
 import { clusterStations } from "../lib/clustering";
 import { applyDelta, applySnapshot } from "../lib/live-state";
-import type { Station, Vehicle } from "../lib/schemas";
+import type { Station, Vehicle } from "../schemas/common";
 
 const SAMPLE_VEHICLES: Vehicle[] = [
   {

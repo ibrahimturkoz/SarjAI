@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { clusterStations } from "../lib/clustering";
 import { CORRIDOR_LINE, toRoutePath, type LatLon } from "../lib/corridor-path";
-import type { RouteWaypoint, Station } from "../lib/schemas";
+import type { RouteWaypoint, Station } from "../schemas/common";
 
 const GEREDE: LatLon = [40.778, 32.2097];
 const ISTANBUL = CORRIDOR_LINE[0];

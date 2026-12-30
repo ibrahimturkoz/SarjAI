@@ -83,6 +83,30 @@ flowchart TB
 
 ---
 
+## Klasör yapısı
+
+```
+SarjAI/
+├─ backend/app/          API, simülasyon, modeller, rota, ajan, şemalar
+│  ├─ api/  simulator/  models/  routing/  agent/  schemas/  core/
+├─ backend/tests/        Pytest
+├─ backend/scripts/      Çevrimdışı rehberli demo
+├─ frontend/src/
+│  ├─ components/        Harita, kartlar, grafikler
+│  ├─ features/          Sekme panelleri
+│  ├─ hooks/             Panel ve simülasyon durumu
+│  ├─ api/               HTTP / WebSocket istemcileri
+│  ├─ schemas/           Zod sözleşmeleri
+│  └─ lib/               Etiket, koridor, kümeleme, SVG matematiği
+├─ docs/                 CONTEXT, şema, rehberler, faz notları
+├─ .github/workflows/    CI
+└─ Makefile  make.cmd  Dockerfile  .env.example
+```
+
+Ayrıntılı rehberler: [`docs/README.md`](docs/README.md).
+
+---
+
 ## Teknoloji yığını
 
 Sürümler [`backend/requirements.txt`](backend/requirements.txt), [`pyproject.toml`](pyproject.toml) ve [`frontend/package.json`](frontend/package.json) dosyalarından alınmıştır.
@@ -97,7 +121,7 @@ Sürümler [`backend/requirements.txt`](backend/requirements.txt), [`pyproject.t
 
 ## Yol haritası
 
-Her faz kendi branch'inde geliştirildi, kalite kapılarından sonra `develop` dalına alındı ve `v0.1.0` → `v1.0.0` etiketi aldı. Ayrıntı: [`ROADMAP.md`](ROADMAP.md) ve [`docs/BRANCH_STRATEJISI.md`](docs/BRANCH_STRATEJISI.md).
+Her faz kendi branch'inde geliştirildi, kalite kapılarından sonra `develop` dalına alındı ve `v0.1.0` → `v1.0.0` etiketi aldı. Ayrıntı: [`ROADMAP.md`](ROADMAP.md) ve [`docs/guides/BRANCH_STRATEJISI.md`](docs/guides/BRANCH_STRATEJISI.md).
 
 | Faz | Branch | Sürüm | Çıktı |
 |---:|---|---|---|
@@ -184,7 +208,7 @@ make audit              # Windows: .\make.cmd audit
 
 ## Rehberli demo
 
-Ayrıntılar: [`docs/DEMO_KILAVUZU.md`](docs/DEMO_KILAVUZU.md).
+Ayrıntılar: [`docs/guides/DEMO_KILAVUZU.md`](docs/guides/DEMO_KILAVUZU.md).
 
 1. **`normal_cruise`** — Seed 42 ile koridor başlar; Araç #1 için `fastest` stratejisinde adaylar puanlanır.
 2. **`bolu_critical_battery`** — Bolu tırmanışı ve kar koşulunda SoC `%14` olur; ajan `safe` stratejiye geçer.
@@ -256,7 +280,7 @@ Güvenlik özeti: CORS ve WebSocket için `*` yasaktır; CSP, `X-Frame-Options: 
 
 ## Dokümantasyon ve lisans
 
-[`docs/DEMO_KILAVUZU.md`](docs/DEMO_KILAVUZU.md) · [`docs/PROJE_RAPORU.md`](docs/PROJE_RAPORU.md) · [`docs/schema.md`](docs/schema.md) · [`docs/CONTEXT.md`](docs/CONTEXT.md) · [`RULES.md`](RULES.md) · [`ROADMAP.md`](ROADMAP.md)
+[`docs/README.md`](docs/README.md) · [`docs/guides/DEMO_KILAVUZU.md`](docs/guides/DEMO_KILAVUZU.md) · [`docs/guides/PROJE_RAPORU.md`](docs/guides/PROJE_RAPORU.md) · [`docs/schema.md`](docs/schema.md) · [`docs/CONTEXT.md`](docs/CONTEXT.md) · [`RULES.md`](RULES.md) · [`ROADMAP.md`](ROADMAP.md)
 
 Depoda henüz bir `LICENSE` dosyası yoktur. Lisans türü proje sahibi tarafından belirlenecektir.
 

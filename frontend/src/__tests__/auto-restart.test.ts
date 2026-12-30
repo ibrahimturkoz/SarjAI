@@ -1,8 +1,8 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { applyDelta, applySnapshot } from "../lib/live-state";
-import { WsSnapshotMessageSchema } from "../lib/schemas";
-import { useExplainableReplan } from "../lib/use-explainable-replan";
+import { WsSnapshotMessageSchema } from "../schemas/common";
+import { useExplainableReplan } from "../hooks/use-explainable-replan";
 import {
   REPLAN_TEST_STATIONS as STATIONS,
   REPLAN_TEST_VEHICLES as VEHICLES,

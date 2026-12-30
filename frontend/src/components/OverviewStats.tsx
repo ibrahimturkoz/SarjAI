@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { AlertTriangle, BatteryMedium, Car, CheckCircle2, PlugZap } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { STATUS_LABELS } from "../lib/labels";
-import type { OperationalStatus, Station, Vehicle } from "../lib/schemas";
+import type { OperationalStatus, Station, Vehicle } from "../schemas/common";
 import { STATUS_META } from "./StatusBadge";
 
 const STATUSES: OperationalStatus[] = ["available", "occupied", "faulted"];

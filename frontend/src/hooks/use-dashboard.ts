@@ -3,17 +3,17 @@ import {
   buildFallbackWaypoints,
   findWinner,
   type ActiveExplainPlan,
-} from "./agent-client";
-import type { ScoredStation } from "./agent-schemas";
-import type { GuidedDemoRunResponse } from "./demo-schemas";
-import type { LiveDashboardState } from "./live-state";
+} from "../api/agent-client";
+import type { ScoredStation } from "../schemas/agent";
+import type { GuidedDemoRunResponse } from "../schemas/demo";
+import type { LiveDashboardState } from "../lib/live-state";
 import type {
   RoutePlanResponse,
   RouteWaypoint,
   Scenario,
   WsDeltaMessage,
   WsSnapshotMessage,
-} from "./schemas";
+} from "../schemas/common";
 import {
   useExplainableReplan,
   type ExplainableReplanController,

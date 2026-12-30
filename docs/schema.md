@@ -1,6 +1,6 @@
 # ŞarjAI Veri Şeması Sözleşmesi (`docs/schema.md`)
 
-Bu doküman, Backend (Pydantic v2 — `backend/app/schemas/`) ve Frontend (Zod — `frontend/src/lib/schemas.ts`) katmanları arasındaki ortak veri sözleşmesini tanımlar. Tüm modellerde `extra="forbid"` (bilinmeyen alanların reddi) ve sıkı sınır kontrolleri zorunludur.
+Bu doküman, Backend (Pydantic v2 — `backend/app/schemas/`) ve Frontend (Zod — `frontend/src/schemas/`) katmanları arasındaki ortak veri sözleşmesini tanımlar. Tüm modellerde `extra="forbid"` (bilinmeyen alanların reddi) ve sıkı sınır kontrolleri zorunludur.
 
 ---
 

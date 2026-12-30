@@ -8,7 +8,7 @@ import {
   Thermometer,
 } from "lucide-react";
 import { describeLocation } from "../lib/location";
-import type { Vehicle } from "../lib/schemas";
+import type { Vehicle } from "../schemas/common";
 
 export interface VehicleCardProps {
   vehicle: Vehicle;

@@ -8,7 +8,7 @@ Branch: `phase/0-foundation` · Süre: 4 saat (Hafta 1) · Öncelik: Güvenlik, 
 - Pydantic şemaları ve docs/schema.md
 - Monorepo iskeleti, Makefile
 - ruff/mypy/ESLint/Prettier, pre-commit (gitleaks)
-- CI (templates/workflows/ci.yml)
+- CI (`.github/workflows/ci.yml`)
 
 ## Bitti Sayılır
 make dev çalışır; CI yeşil; sır taraması temiz.

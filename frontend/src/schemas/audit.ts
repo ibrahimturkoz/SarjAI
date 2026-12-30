@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { RoutingStrategySchema } from "./schemas";
+import { RoutingStrategySchema } from "./common";
 
 export const AuditCategorySchema = z.enum([
   "scenario_trigger",

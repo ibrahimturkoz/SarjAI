@@ -1,6 +1,6 @@
 import L from "leaflet";
 import { clusterStations } from "../lib/clustering";
-import type { Station, Vehicle } from "../lib/schemas";
+import type { Station, Vehicle } from "../schemas/common";
 import {
   COMPACT_ZOOM,
   STATUS_VISUAL,

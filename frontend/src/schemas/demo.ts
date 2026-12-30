@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { AgentRecommendResponseSchema, AgentReplanResponseSchema } from "./agent-schemas";
-import { AuditEventRecordSchema } from "./audit-schemas";
-import { RoutingStrategySchema, WsSnapshotMessageSchema } from "./schemas";
-import { VehicleTelemetryProfileSchema } from "./telemetry-schemas";
+import { AgentRecommendResponseSchema, AgentReplanResponseSchema } from "./agent";
+import { AuditEventRecordSchema } from "./audit";
+import { RoutingStrategySchema, WsSnapshotMessageSchema } from "./common";
+import { VehicleTelemetryProfileSchema } from "./telemetry";
 
 export const GuidedDemoPresetIdSchema = z.enum([
   "normal_cruise",

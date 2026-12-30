@@ -1,4 +1,4 @@
-import type { RoutePlanResponse, Station, Vehicle } from "../lib/schemas";
+import type { RoutePlanResponse, Station, Vehicle } from "../schemas/common";
 
 export const SAMPLE_VEHICLE: Vehicle = {
   id: "veh-1",

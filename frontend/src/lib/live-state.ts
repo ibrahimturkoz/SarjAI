@@ -1,4 +1,9 @@
-import type { Station, Vehicle, WsDeltaMessage, WsSnapshotMessage } from "./schemas";
+import type {
+  Station,
+  Vehicle,
+  WsDeltaMessage,
+  WsSnapshotMessage,
+} from "../schemas/common";
 
 export interface LiveDashboardState {
   tick: number;

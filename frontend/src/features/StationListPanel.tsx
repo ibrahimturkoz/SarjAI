@@ -3,7 +3,7 @@ import { MapPin, PlugZap, Search } from "lucide-react";
 import { StatusBadge } from "../components/StatusBadge";
 import { CardHeader, EmptyNotice } from "../components/ui";
 import { STATUS_LABELS } from "../lib/labels";
-import type { OperationalStatus, Station } from "../lib/schemas";
+import type { OperationalStatus, Station } from "../schemas/common";
 import {
   StationQuerySchema,
   filterStations,

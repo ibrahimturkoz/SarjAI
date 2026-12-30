@@ -1,5 +1,5 @@
 import { CheckCircle2, History } from "lucide-react";
-import type { ScoredStation } from "../lib/agent-schemas";
+import type { ScoredStation } from "../schemas/agent";
 
 export interface CandidateScoreTableProps {
   candidates: ScoredStation[];
